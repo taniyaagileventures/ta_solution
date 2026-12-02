@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
+  --background: #f4f5fb;
   --foreground: #14161f;
   --surface: #ffffff;
   --surface-muted: #f0f2f8;
   --border: #e3e6ef;
   --muted: #646b80;
-  --brand: #4f46e5;
-  --brand-hover: #4338ca;
+  --brand: #4338ca;
+  --brand-hover: #3730a3;
   --brand-soft: #eceafd;
-  --brand-2: #8b5cf6;
+  --brand-2: #7c3aed;
+  --hero: linear-gradient(135deg, #312e81 0%, #4338ca 45%, #7c3aed 100%);
+  --sidebar: #0b1024;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 14px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 10px 30px rgb(67 56 202 / 0.18);
   --brand-contrast: #ffffff;
   --danger: #dc2626;
   --danger-soft: #fdecec;
@@ -30,6 +34,10 @@
     --brand-hover: #a5b4fc;
     --brand-soft: #23264a;
     --brand-2: #c4b5fd;
+    --hero: linear-gradient(135deg, #3730a3 0%, #5b21b6 55%, #7c3aed 100%);
+    --sidebar: #070a18;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
+    --shadow-lift: 0 10px 30px rgb(129 140 248 / 0.18);
     --brand-contrast: #0d0f16;
     --danger: #f87171;
     --danger-soft: #3a1a1d;
@@ -59,7 +67,8 @@
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--brand) 14%, transparent), transparent), var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
 }

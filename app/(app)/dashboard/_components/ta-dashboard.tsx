@@ -5,6 +5,9 @@ import { useState } from "react";
 import { Bento, BarList, DistributionBar, ICONS, StatTile, Tile, TileTitle, timeAgo } from "@/components/bento";
 import { Avatar, Spinner } from "@/components/ui";
 import type { JobRequest, SessionUser } from "@/lib/types";
+import { RequestsModal } from "./modals";
+
+type Modal = { title: string; subtitle?: string; list?: JobRequest[]; group?: (r: JobRequest) => string; id?: string };
 
 const LABEL: Record<string, string> = {
   full_time: "Full-time",
@@ -34,6 +37,7 @@ const tally = (map: Map<string, number>) =>
 /** Job requests are raised by the organization admin; this view shows what has come in and from whom. */
 export function TADashboard({ user, requests }: { user: SessionUser; requests: JobRequest[] | null }) {
   const [now] = useState(() => Date.now());
+  const [modal, setModal] = useState<Modal | null>(null);
   if (!requests) return <Spinner />;
 
   const latest = requests[0];
@@ -41,6 +45,7 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
   const weekAgo = now - 7 * 24 * 3600 * 1000;
   const thisWeek = requests.filter((r) => new Date(r.created_at).getTime() >= weekAgo).length;
   const departments = tally(count(requests, (r) => r.department));
+  const open = (m: Modal) => () => setModal(m);
 
   const bySource = new Map<string, { count: number; openings: number; last: string }>();
   requests.forEach((r) => {
@@ -73,33 +78,33 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
 
         <div className="relative mt-8">
           {latest && (
-            <Link
-              href="/job-requests"
-              className="block rounded-xl bg-white/15 p-4 backdrop-blur transition hover:bg-white/25"
+            <button
+              onClick={() => setModal({ title: "Job request", id: latest.id })}
+              className="block w-full rounded-xl bg-white/15 p-4 text-left backdrop-blur transition hover:bg-white/25"
             >
               <p className="text-xs font-medium uppercase tracking-wide opacity-80">Latest request</p>
               <p className="mt-1 text-lg font-semibold">{latest.job_title}</p>
               <p className="mt-1 text-sm opacity-90">
                 From {latest.raised_by_name} · {latest.department} · {timeAgo(latest.created_at)}
               </p>
-            </Link>
+            </button>
           )}
           <Link
             href="/job-requests"
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-brand-contrast px-4 text-sm font-medium text-brand transition hover:opacity-90"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-indigo-900 transition hover:bg-white/90"
           >
             Review job requests {ICONS.arrow}
           </Link>
         </div>
       </Tile>
 
-      <StatTile label="Job requests" value={requests.length} hint="Raised by your organization" icon={ICONS.briefcase} className="lg:col-span-3" />
-      <StatTile label="Total openings" value={openings} hint="Positions to fill" icon={ICONS.seat} className="lg:col-span-3" />
-      <StatTile label="New this week" value={thisWeek} hint="Last 7 days" icon={ICONS.spark} className="lg:col-span-3" />
-      <StatTile label="Departments" value={departments.length} hint="With open requests" icon={ICONS.users} className="lg:col-span-3" />
+      <StatTile label="Job requests" value={requests.length} hint="Raised by your organization" icon={ICONS.briefcase} className="lg:col-span-3" onClick={open({ title: "All job requests", subtitle: "Every request raised by your organization admin." })} />
+      <StatTile label="Total openings" value={openings} hint="Positions to fill" icon={ICONS.seat} className="lg:col-span-3" onClick={open({ title: "Openings by request", subtitle: `${openings} positions to fill, largest requests first.`, list: [...requests].sort((a, b) => b.openings - a.openings) })} />
+      <StatTile label="New this week" value={thisWeek} hint="Last 7 days" icon={ICONS.spark} className="lg:col-span-3" onClick={open({ title: "New this week", subtitle: "Requests raised in the last 7 days.", list: requests.filter((r) => new Date(r.created_at).getTime() >= weekAgo) })} />
+      <StatTile label="Departments" value={departments.length} hint="With open requests" icon={ICONS.users} className="lg:col-span-3" onClick={open({ title: "Requests by department", group: (r) => r.department })} />
 
       {/* Incoming requests feed */}
-      <Tile className="col-span-2 lg:col-span-8 lg:row-span-2">
+      <Tile className="col-span-2 lg:col-span-8 lg:row-span-2" onClick={open({ title: "Current job requests" })} hint="Current job requests: open details">
         <TileTitle
           action={
             <Link href="/job-requests" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
@@ -115,7 +120,7 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
           <ul className="-mx-2 divide-y divide-border">
             {requests.slice(0, 5).map((r) => (
               <li key={r.id}>
-                <Link href="/job-requests" className="flex items-center gap-4 rounded-xl px-2 py-3 transition hover:bg-surface-muted">
+                <button onClick={() => setModal({ title: "Job request", id: r.id })} className="flex w-full items-center gap-4 rounded-xl px-2 py-3 text-left transition hover:bg-surface-muted">
                   <Avatar name={r.raised_by_name} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
@@ -134,14 +139,14 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
                     </span>
                     <p className="mt-1 text-xs text-muted">{timeAgo(r.created_at)}</p>
                   </div>
-                </Link>
+                </button>
               </li>
             ))}
           </ul>
         )}
       </Tile>
 
-      <Tile className="col-span-2 lg:col-span-4">
+      <Tile className="col-span-2 lg:col-span-4" onClick={open({ title: "Requests by requester", group: (r) => r.raised_by_name })} hint="Requests come from: open details">
         <TileTitle>Requests come from</TileTitle>
         {bySource.size === 0 ? (
           <p className="text-sm text-muted">No requests yet.</p>
@@ -164,12 +169,12 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
         )}
       </Tile>
 
-      <Tile className="col-span-2 lg:col-span-4">
+      <Tile className="col-span-2 lg:col-span-4" onClick={open({ title: "Requests by department", group: (r) => r.department })} hint="By department: open details">
         <TileTitle>By department</TileTitle>
         <BarList items={departments.slice(0, 5)} />
       </Tile>
 
-      <Tile className="col-span-2 lg:col-span-4">
+      <Tile className="col-span-2 lg:col-span-4" onClick={open({ title: "Requests by work mode", group: (r) => r.work_mode })} hint="Work mode: open details">
         <TileTitle>Work mode</TileTitle>
         <DistributionBar
           segments={[
@@ -180,15 +185,27 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
         />
       </Tile>
 
-      <Tile className="col-span-2 lg:col-span-4">
+      <Tile className="col-span-2 lg:col-span-4" onClick={open({ title: "Requests by job type", group: (r) => r.job_type })} hint="Job type: open details">
         <TileTitle>Job type</TileTitle>
         <BarList items={tally(type).map((i) => ({ ...i, label: label(i.label) }))} />
       </Tile>
 
-      <Tile className="col-span-2 lg:col-span-4">
+      <Tile className="col-span-2 lg:col-span-4" onClick={open({ title: "Requests by experience level", group: (r) => r.experience_level })} hint="Experience level: open details">
         <TileTitle>Experience level</TileTitle>
         <BarList items={tally(level).map((i) => ({ ...i, label: label(i.label) }))} />
       </Tile>
+      {modal && (
+        <RequestsModal
+          key={modal.title + (modal.id ?? "")}
+          title={modal.title}
+          subtitle={modal.subtitle}
+          requests={modal.id ? requests.filter((r) => r.id === modal.id) : (modal.list ?? requests)}
+          groupBy={modal.group}
+          initialId={modal.id}
+          isAdmin={false}
+          onClose={() => setModal(null)}
+        />
+      )}
     </Bento>
   );
 }

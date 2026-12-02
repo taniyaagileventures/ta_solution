@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bento, Tile } from "@/components/bento";
 import { RoleBadge } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -31,15 +31,18 @@ export default function DashboardPage() {
     api.get<JobRequest[]>("/job-requests/").then(setRequests).catch(() => setRequests([]));
   }, [canSeeRequests]);
 
-  useEffect(() => {
-    if (!isAdmin) return;
+  const loadPeople = useCallback(() => {
     api.get<RoleInfo[]>("/roles/").then(setRoles).catch(() => setRoles([]));
     api.get<Employee[]>("/employees/").then(setEmployees).catch(() => setEmployees([]));
-  }, [isAdmin]);
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) loadPeople();
+  }, [isAdmin, loadPeople]);
 
   if (!user) return null;
 
-  if (isAdmin) return <AdminDashboard user={user} roles={roles} employees={employees} requests={requests} />;
+  if (isAdmin) return <AdminDashboard user={user} roles={roles} employees={employees} requests={requests} onChanged={loadPeople} />;
   if (role === "ta") return <TADashboard user={user} requests={requests} />;
 
   return (

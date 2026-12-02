@@ -3,7 +3,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
     <div className="relative flex items-center gap-2.5">
       <span
         className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${
-          inverted ? "bg-white/20 text-brand-contrast" : "bg-brand text-brand-contrast"
+          inverted ? "bg-white/20 text-white" : "bg-[image:var(--hero)] text-white shadow-md"
         }`}
       >
         TA

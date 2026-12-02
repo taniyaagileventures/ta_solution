@@ -22,7 +22,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = "primary", loading, className, children, disabled, ...rest }: ButtonProps) {
   const styles = {
-    primary: "bg-brand text-brand-contrast hover:bg-brand-hover",
+    primary: "bg-[image:var(--hero)] text-white shadow-sm hover:brightness-110",
     secondary: "border border-border bg-surface hover:bg-surface-muted",
     danger: "bg-danger text-white hover:opacity-90",
     ghost: "hover:bg-surface-muted",
@@ -140,7 +140,7 @@ export function SelectField({
 export const controlClass = inputStyles;
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cx("rounded-xl border border-border bg-surface", className)}>{children}</section>;
+  return <section className={cx("rounded-2xl border border-border bg-surface shadow-[var(--shadow)]", className)}>{children}</section>;
 }
 
 export function Alert({ kind = "error", children }: { kind?: "error" | "success"; children: ReactNode }) {
@@ -189,7 +189,7 @@ export function Avatar({ name }: { name: string }) {
     .map((p) => p[0]!.toUpperCase())
     .join("");
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[image:var(--hero)] text-xs font-semibold text-white">
       {initials || "?"}
     </span>
   );
@@ -207,7 +207,7 @@ export function PageHeader({ title, description, action }: { title: string; desc
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {action}
@@ -220,11 +220,13 @@ export function Modal({
   title,
   onClose,
   children,
+  size = "md",
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  size?: "md" | "xl";
 }) {
   useEffect(() => {
     if (!open) return;
@@ -236,12 +238,15 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl"
+        className={cx(
+          "relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl",
+          size === "xl" ? "max-w-3xl" : "max-w-lg",
+        )}
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>

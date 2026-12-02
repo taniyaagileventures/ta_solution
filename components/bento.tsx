@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx } from "@/components/ui";
 
 /** 12-column bento grid: 2 columns below desktop (stat tiles sit side by side), 12 on desktop. */
@@ -10,18 +10,43 @@ export function Tile({
   className,
   tone = "default",
   children,
+  onClick,
+  hint = "Open details",
 }: {
   className?: string;
   tone?: "default" | "brand" | "soft";
   children: ReactNode;
+  /** Makes the whole tile clickable (and keyboard-operable); inner links and buttons keep working. */
+  onClick?: () => void;
+  hint?: string;
 }) {
+  const interactive = onClick
+    ? {
+        role: "button" as const,
+        tabIndex: 0,
+        "aria-label": hint,
+        onClick: (e: MouseEvent<HTMLElement>) => {
+          if ((e.target as HTMLElement).closest("a,button,input,select")) return;
+          onClick();
+        },
+        onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
   return (
     <section
+      {...interactive}
       className={cx(
-        "relative overflow-hidden rounded-2xl p-5 sm:p-6",
+        onClick &&
+          "cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        "relative overflow-hidden rounded-2xl p-5 shadow-[var(--shadow)] sm:p-6",
         tone === "default" && "border border-border bg-surface",
         tone === "soft" && "border border-transparent bg-brand-soft",
-        tone === "brand" && "bg-gradient-to-br from-brand to-[var(--brand-2)] text-brand-contrast",
+        tone === "brand" && "bg-[image:var(--hero)] text-white",
         className,
       )}
     >
@@ -45,18 +70,20 @@ export function StatTile({
   hint,
   className,
   icon,
+  onClick,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   className?: string;
   icon?: ReactNode;
+  onClick?: () => void;
 }) {
   return (
-    <Tile className={cx("flex flex-col justify-between", className)}>
+    <Tile className={cx("flex flex-col justify-between", className)} onClick={onClick} hint={`${label}: open details`}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-muted">{label}</p>
-        {icon && <span className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">{icon}</span>}
+        {icon && <span className="grid size-9 place-items-center rounded-xl bg-[image:var(--hero)] text-white shadow-sm">{icon}</span>}
       </div>
       <div className="mt-4">
         <p className="text-4xl font-semibold tracking-tight">{value}</p>
@@ -118,7 +145,7 @@ export function BarList({ items }: { items: { label: string; value: number }[] }
             <span className="font-medium tabular-nums">{i.value}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-brand to-[var(--brand-2)]" style={{ width: `${(i.value / max) * 100}%` }} />
+            <div className="h-full rounded-full bg-[image:var(--hero)]" style={{ width: `${(i.value / max) * 100}%` }} />
           </div>
         </li>
       ))}
