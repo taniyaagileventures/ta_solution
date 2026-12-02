@@ -6,6 +6,7 @@ from .models import (
     Benefit,
     Education,
     ExperienceLevel,
+    JobDescription,
     JobRequest,
     JobType,
     SalaryPeriod,
@@ -52,11 +53,18 @@ class JobRequestSerializer(serializers.ModelSerializer):
         child=serializers.ChoiceField(choices=Benefit.choices), required=False, max_length=len(Benefit.choices)
     )
     benefits_other = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    job_description = serializers.SerializerMethodField()
 
     class Meta:
         model = JobRequest
-        fields = ["id", "reference", "raised_by_name", "created_at", *REQUIRED_FIELDS, *OPTIONAL_FIELDS]
+        fields = [
+            "id", "reference", "raised_by_name", "created_at", *REQUIRED_FIELDS, *OPTIONAL_FIELDS, "job_description",
+        ]
         extra_kwargs = {f: {"required": True} for f in REQUIRED_FIELDS}
+
+    def get_job_description(self, obj):
+        jd = getattr(obj, "job_description", None)
+        return JobDescriptionSerializer(jd).data if jd else None
 
     def _text(self, value, label):
         value = value.strip()
@@ -125,3 +133,53 @@ CHOICES = {
     "salary_periods": SalaryPeriod.choices,
     "benefits": Benefit.choices,
 }
+
+
+JD_LIST_FIELDS = ["responsibilities", "required_qualifications", "preferred_qualifications", "skills", "benefits"]
+
+
+class JobDescriptionSerializer(serializers.ModelSerializer):
+    """Validates and shapes a job description (used for both manual input and AI drafts)."""
+
+    created_by_name = serializers.CharField(source="created_by.full_name", read_only=True, default="")
+    responsibilities = serializers.ListField(child=serializers.CharField(max_length=400), allow_empty=False, max_length=30)
+    required_qualifications = serializers.ListField(
+        child=serializers.CharField(max_length=400), allow_empty=False, max_length=30
+    )
+    preferred_qualifications = serializers.ListField(
+        child=serializers.CharField(max_length=400), required=False, max_length=30
+    )
+    skills = serializers.ListField(child=serializers.CharField(max_length=60), required=False, max_length=50)
+    benefits = serializers.ListField(child=serializers.CharField(max_length=200), required=False, max_length=30)
+
+    class Meta:
+        model = JobDescription
+        fields = [
+            "id", "title", "overview", *JD_LIST_FIELDS, "compensation", "additional_info",
+            "source", "created_by_name", "created_at", "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate_title(self, v):
+        v = v.strip()
+        if not v:
+            raise serializers.ValidationError("Title is required.")
+        return v
+
+    def validate_overview(self, v):
+        v = v.strip()
+        if not v:
+            raise serializers.ValidationError("Overview is required.")
+        return v
+
+    def _clean(self, values, label, required):
+        cleaned = _clean_list(values)
+        if required and not cleaned:
+            raise serializers.ValidationError(f"Add at least one {label}.")
+        return cleaned
+
+    def validate_responsibilities(self, v): return self._clean(v, "responsibility", True)
+    def validate_required_qualifications(self, v): return self._clean(v, "required qualification", True)
+    def validate_preferred_qualifications(self, v): return self._clean(v, "item", False)
+    def validate_skills(self, v): return self._clean(v, "skill", False)
+    def validate_benefits(self, v): return self._clean(v, "benefit", False)

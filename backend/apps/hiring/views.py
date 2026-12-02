@@ -1,12 +1,20 @@
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.organizations.models import Role
 from apps.organizations.permissions import HasOrganization, IsOrgAdmin, get_membership
 
-from .models import JobRequest
-from .serializers import CHOICES, OPTIONAL_FIELDS, REQUIRED_FIELDS, JobRequestSerializer
+from .jd_agent import JDGenerationError, generate_job_description
+from .models import JDSource, JobDescription, JobRequest
+from .serializers import (
+    CHOICES,
+    OPTIONAL_FIELDS,
+    REQUIRED_FIELDS,
+    JobDescriptionSerializer,
+    JobRequestSerializer,
+)
 
 
 class IsAdminOrTA(HasOrganization):
@@ -17,6 +25,13 @@ class IsAdminOrTA(HasOrganization):
             Role.ORG_ADMIN,
             Role.TA,
         )
+
+
+class IsTA(HasOrganization):
+    message = "Only talent acquisition can create or change job descriptions."
+
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and get_membership(request).role == Role.TA
 
 
 class JobRequestViewSet(
@@ -34,16 +49,48 @@ class JobRequestViewSet(
     def get_permissions(self):
         if self.action in ("create", "update", "partial_update"):
             return [IsOrgAdmin()]
+        if self.action == "generate_jd" or (self.action == "job_description" and self.request.method == "PUT"):
+            return [IsTA()]
         return [IsAdminOrTA()]
 
     def get_queryset(self):
         org = get_membership(self.request).organization
-        return JobRequest.objects.filter(organization=org).select_related("raised_by")
+        return JobRequest.objects.filter(organization=org).select_related("raised_by", "organization", "job_description")
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
         ctx["organization"] = get_membership(self.request).organization
         return ctx
+
+    @action(detail=True, methods=["get", "put"], url_path="job-description")
+    def job_description(self, request, pk=None):
+        """GET: the saved job description (404 if none yet). PUT (TA only): create or replace it."""
+        job_request = self.get_object()
+        existing = JobDescription.objects.filter(job_request=job_request).first()
+        if request.method == "GET":
+            if not existing:
+                return Response({"detail": "No job description yet."}, status=status.HTTP_404_NOT_FOUND)
+            return Response(JobDescriptionSerializer(existing).data)
+
+        serializer = JobDescriptionSerializer(existing, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        source = request.data.get("source")
+        serializer.save(
+            job_request=job_request,
+            created_by=existing.created_by if existing else request.user,
+            source=source if source in JDSource.values else JDSource.MANUAL,
+        )
+        return Response(serializer.data, status=status.HTTP_200_OK if existing else status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="job-description/generate")
+    def generate_jd(self, request, pk=None):
+        """Run the AI agent on the job request and return a draft. Nothing is saved until TA saves it."""
+        job_request = self.get_object()
+        try:
+            draft = generate_job_description(job_request)
+        except JDGenerationError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response(draft)
 
 
 class JobRequestFormView(APIView):

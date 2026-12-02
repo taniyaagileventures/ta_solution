@@ -55,6 +55,23 @@ export interface JobRequestForm {
   benefits: Option[];
 }
 
+export interface JobDescription {
+  id: string;
+  title: string;
+  overview: string;
+  responsibilities: string[];
+  required_qualifications: string[];
+  preferred_qualifications: string[];
+  skills: string[];
+  compensation: string;
+  benefits: string[];
+  additional_info: string;
+  source: "ai" | "manual";
+  created_by_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface JobRequest {
   id: string;
   reference: string;
@@ -80,6 +97,7 @@ export interface JobRequest {
   currency: string;
   benefits: string[];
   benefits_other: string;
+  job_description: JobDescription | null;
 }
 
 export const ROLE_LABELS: Record<RoleKey, string> = {

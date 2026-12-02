@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bento, BarList, DistributionBar, ICONS, StatTile, Tile, TileTitle, timeAgo } from "@/components/bento";
 import { Avatar, Spinner } from "@/components/ui";
-import type { JobRequest, SessionUser } from "@/lib/types";
+import type { JobDescription, JobRequest, SessionUser } from "@/lib/types";
 import { RequestsModal } from "./modals";
 
 type Modal = { title: string; subtitle?: string; list?: JobRequest[]; group?: (r: JobRequest) => string; id?: string };
@@ -35,7 +35,15 @@ const tally = (map: Map<string, number>) =>
   [...map.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
 
 /** Job requests are raised by the organization admin; this view shows what has come in and from whom. */
-export function TADashboard({ user, requests }: { user: SessionUser; requests: JobRequest[] | null }) {
+export function TADashboard({
+  user,
+  requests,
+  onJdSaved,
+}: {
+  user: SessionUser;
+  requests: JobRequest[] | null;
+  onJdSaved: (requestId: string, jd: JobDescription) => void;
+}) {
   const [now] = useState(() => Date.now());
   const [modal, setModal] = useState<Modal | null>(null);
   if (!requests) return <Spinner />;
@@ -202,7 +210,7 @@ export function TADashboard({ user, requests }: { user: SessionUser; requests: J
           requests={modal.id ? requests.filter((r) => r.id === modal.id) : (modal.list ?? requests)}
           groupBy={modal.group}
           initialId={modal.id}
-          isAdmin={false}
+          onJdSaved={onJdSaved}
           onClose={() => setModal(null)}
         />
       )}
