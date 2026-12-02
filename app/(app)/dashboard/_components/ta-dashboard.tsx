@@ -7,9 +7,17 @@ import { timeAgo } from "@/lib/format";
 import { Avatar, Spinner } from "@/components/ui";
 import { label } from "@/lib/labels";
 import type { JobDescription, JobRequest, SessionUser } from "@/lib/types";
+import { JdAttention } from "./jd-attention";
 import { RequestsModal } from "./modals";
 
-type Modal = { title: string; subtitle?: string; list?: JobRequest[]; group?: (r: JobRequest) => string; id?: string };
+type Modal = {
+  title: string;
+  subtitle?: string;
+  list?: JobRequest[];
+  group?: (r: JobRequest) => string;
+  id?: string;
+  tab?: "jd";
+};
 
 const count = <K extends string>(items: JobRequest[], pick: (r: JobRequest) => K) => {
   const map = new Map<K, number>();
@@ -135,6 +143,8 @@ export function TADashboard({
         className="lg:col-span-3"
         onClick={open({ title: "Requests by department", group: (r) => r.department })}
       />
+
+      <JdAttention role="ta" requests={requests} onOpen={(id) => setModal({ title: "Job request", id, tab: "jd" })} />
 
       {/* Incoming requests feed */}
       <Tile
@@ -265,6 +275,7 @@ export function TADashboard({
           requests={modal.id ? requests.filter((r) => r.id === modal.id) : (modal.list ?? requests)}
           groupBy={modal.group}
           initialId={modal.id}
+          initialTab={modal.tab}
           onJdSaved={onJdSaved}
           onClose={() => setModal(null)}
         />

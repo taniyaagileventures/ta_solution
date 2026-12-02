@@ -166,6 +166,9 @@ class JobDescriptionSerializer(serializers.ModelSerializer):
     """Validates and shapes a job description (used for both manual input and AI drafts)."""
 
     created_by_name = serializers.CharField(source="created_by.full_name", read_only=True, default="")
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    submitted_by_name = serializers.CharField(source="submitted_by.full_name", read_only=True, default="")
+    reviewed_by_name = serializers.CharField(source="reviewed_by.full_name", read_only=True, default="")
     responsibilities = serializers.ListField(
         child=serializers.CharField(max_length=400), allow_empty=False, max_length=30
     )
@@ -189,10 +192,27 @@ class JobDescriptionSerializer(serializers.ModelSerializer):
             "additional_info",
             "source",
             "created_by_name",
+            "status",
+            "status_label",
+            "submitted_by_name",
+            "submitted_at",
+            "reviewed_by_name",
+            "reviewed_at",
+            "review_feedback",
+            "published_at",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "status",
+            "submitted_at",
+            "reviewed_at",
+            "review_feedback",
+            "published_at",
+            "created_at",
+            "updated_at",
+        ]
 
     def validate_title(self, v):
         v = v.strip()

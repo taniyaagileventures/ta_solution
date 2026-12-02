@@ -22,6 +22,16 @@ def _send(to: str, subject: str, body: str) -> None:
     send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)
 
 
+def deliver(to: str, subject: str, body: str) -> bool:
+    """Best-effort email for notifications: returns False (and logs) instead of raising."""
+    try:
+        _send(to, subject, body)
+    except (SMTPException, OSError):
+        logger.exception("Could not send email %r", subject)
+        return False
+    return True
+
+
 def send_otp_email(to: str, code: str, *, purpose: str) -> None:
     """Email a one-time code. Raises EmailDeliveryError if the message cannot be sent."""
     minutes = max(1, settings.OTP_TTL_SECONDS // 60)

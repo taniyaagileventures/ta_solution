@@ -181,6 +181,7 @@ export function RequestsModal({
   requests,
   groupBy,
   initialId,
+  initialTab,
   onJdSaved,
   onClose,
 }: {
@@ -189,6 +190,7 @@ export function RequestsModal({
   requests: JobRequest[];
   groupBy?: (r: JobRequest) => string;
   initialId?: string;
+  initialTab?: "request" | "jd";
   onJdSaved?: (requestId: string, jd: JobDescription) => void;
   onClose: () => void;
 }) {
@@ -215,6 +217,7 @@ export function RequestsModal({
     return (
       <JobRequestModal
         request={selected}
+        initialTab={initialTab}
         onClose={onClose}
         onBack={initialId ? undefined : () => setSelectedId("")}
         onJdSaved={onJdSaved}
