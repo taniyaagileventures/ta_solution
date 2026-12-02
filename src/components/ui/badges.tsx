@@ -4,7 +4,7 @@ import type { RoleKey } from "@/lib/types";
 
 const roleTone: Record<RoleKey, string> = {
   org_admin: "bg-brand-soft text-brand",
-  ta: "bg-teal-50 text-teal-800",
+  ta: "bg-success-soft text-success",
   interviewer: "bg-amber-100 text-amber-800",
   employee: "bg-surface-muted text-muted",
 };
@@ -34,7 +34,7 @@ export function Avatar({ name }: { name: string }) {
     .map((p) => p[0]!.toUpperCase())
     .join("");
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-xs font-semibold tracking-wide text-white">
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[image:var(--hero)] text-xs font-semibold text-white">
       {initials || "?"}
     </span>
   );

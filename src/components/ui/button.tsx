@@ -8,17 +8,17 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = "primary", loading, className, children, disabled, ...rest }: ButtonProps) {
   const styles = {
-    primary: "bg-brand text-white shadow-sm hover:bg-brand-hover",
-    secondary: "border border-border-strong bg-surface text-foreground shadow-sm hover:bg-surface-muted",
-    danger: "bg-danger text-white shadow-sm hover:brightness-110",
-    ghost: "text-foreground hover:bg-surface-muted",
+    primary: "bg-[image:var(--hero)] text-white shadow-sm hover:brightness-110",
+    secondary: "border border-border bg-surface hover:bg-surface-muted",
+    danger: "bg-danger text-white hover:opacity-90",
+    ghost: "hover:bg-surface-muted",
   }[variant];
   return (
     <button
       {...rest}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium tracking-tight transition",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         "disabled:cursor-not-allowed disabled:opacity-60",
         styles,

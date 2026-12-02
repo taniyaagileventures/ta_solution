@@ -141,7 +141,7 @@ function RequestInfo({ r }: { r: JobRequest }) {
 function JdView({ jd }: { jd: JobDescription }) {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-[image:var(--hero)] p-5 text-white">
+      <div className="rounded-2xl bg-[image:var(--hero)] p-5 text-white">
         <p className="text-xs uppercase tracking-wide opacity-80">Job description</p>
         <h3 className="mt-1 text-xl font-semibold">{jd.title}</h3>
         <p className="mt-2 text-xs opacity-80">
@@ -445,7 +445,7 @@ export function JobRequestModal({
         <div className="space-y-6">
           <RequestInfo r={request} />
           {isTA && !jd && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-soft p-4">
               <p className="text-sm font-medium">No job description yet for this request.</p>
               <Button onClick={generate}>Generate with AI</Button>
             </div>
@@ -521,7 +521,7 @@ export function JobRequestModal({
                   <div className="grid gap-3 sm:grid-cols-2">
                     <button
                       onClick={generate}
-                      className="group rounded-xl bg-[image:var(--hero)] p-5 text-left text-white shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
+                      className="group rounded-2xl bg-[image:var(--hero)] p-5 text-left text-white shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
                     >
                       <p className="text-base font-semibold">Generate with AI</p>
                       <p className="mt-1 text-sm opacity-85">
@@ -530,7 +530,7 @@ export function JobRequestModal({
                     </button>
                     <button
                       onClick={writeManually}
-                      className="rounded-xl border border-border bg-surface p-5 text-left shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:border-brand"
+                      className="rounded-2xl border border-border bg-surface p-5 text-left shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:border-brand"
                     >
                       <p className="text-base font-semibold">Write manually</p>
                       <p className="mt-1 text-sm text-muted">Start from a blank form and write the JD yourself.</p>
@@ -559,7 +559,7 @@ export function JobRequestModal({
           {isAdmin && (
             <Link
               href={`/job-requests/${request.id}/edit`}
-              className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-hover"
+              className="inline-flex h-10 items-center rounded-lg bg-[image:var(--hero)] px-4 text-sm font-medium text-white hover:brightness-110"
             >
               Edit
             </Link>

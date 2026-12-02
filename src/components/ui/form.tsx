@@ -5,7 +5,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cx } from "@/lib/cx";
 
 export const inputStyles =
-  "h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm shadow-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 disabled:opacity-60";
+  "h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25 disabled:opacity-60";
 
 export function Field({
   label,
@@ -23,7 +23,7 @@ export function Field({
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
         {required && (
           <span className="ml-0.5 text-danger" aria-hidden>

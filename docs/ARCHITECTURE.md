@@ -78,5 +78,5 @@ Environment-driven (`config/settings.py`). With `DJANGO_DEBUG` off the app refus
 - **Dashboards**: tiles are clickable; each opens a modal (`features/dashboard/components/modals.tsx`) with the
   underlying data and actions. Job request details and the job-description workflow live in
   `features/job-requests/components/job-request-modal.tsx`.
-- **Theme**: CSS variables in `src/app/globals.css`, exposed to Tailwind via `@theme inline`: slate surfaces, a deep navy
-  ink for the sidebar and hero panels, and one blue accent. The app is light-only.
+- **Theme**: CSS variables in `src/app/globals.css`, exposed to Tailwind via `@theme inline`: an indigo-to-violet brand
+  gradient, soft lavender surfaces and a white sidebar. The app is light-only.

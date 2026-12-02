@@ -42,7 +42,7 @@ Run `npm run format` and `ruff format .` to fix formatting.
 - API calls go through `src/lib/api.ts`; never call `fetch` directly from components. Display labels for API enum
   values come from `src/lib/labels.ts`.
 - Tailwind utility classes only; theme tokens live in `src/app/globals.css`. Use the semantic tokens (`bg-brand`,
-  `text-muted`, `bg-ink`, …) rather than raw colors.
+  `text-muted`, `bg-surface-muted`, …) rather than raw colors.
 - Read `node_modules/next/dist/docs/` before relying on Next.js APIs (see `AGENTS.md`).
 
 ### Backend

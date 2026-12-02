@@ -66,6 +66,11 @@ export function TADashboard({
     <Bento>
       {/* Hero */}
       <Tile tone="brand" className="flex flex-col justify-between col-span-2 lg:col-span-6 lg:row-span-2">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/15" aria-hidden />
+        <div
+          className="pointer-events-none absolute -bottom-24 right-10 size-56 rounded-full bg-white/10"
+          aria-hidden
+        />
         <div className="relative">
           <p className="text-sm opacity-80">{user.organization.name}</p>
           <h2 className="mt-1 text-3xl font-semibold tracking-tight">Hello, {user.full_name.split(" ")[0]}</h2>
@@ -80,7 +85,7 @@ export function TADashboard({
           {latest && (
             <button
               onClick={() => setModal({ title: "Job request", id: latest.id })}
-              className="block w-full rounded-xl bg-white/10 p-4 text-left ring-1 ring-white/10 transition hover:bg-white/15"
+              className="block w-full rounded-xl bg-white/15 p-4 text-left backdrop-blur transition hover:bg-white/25"
             >
               <p className="text-xs font-medium uppercase tracking-wide opacity-80">Latest request</p>
               <p className="mt-1 text-lg font-semibold">{latest.job_title}</p>
@@ -91,7 +96,7 @@ export function TADashboard({
           )}
           <Link
             href="/job-requests"
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-ink transition hover:bg-white/90"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-indigo-900 transition hover:bg-white/90"
           >
             Review job requests {ICONS.arrow}
           </Link>
@@ -239,7 +244,7 @@ export function TADashboard({
         <DistributionBar
           segments={[
             { label: "Onsite", value: mode.get("onsite") ?? 0, className: "bg-brand" },
-            { label: "Hybrid", value: mode.get("hybrid") ?? 0, className: "bg-accent-2" },
+            { label: "Hybrid", value: mode.get("hybrid") ?? 0, className: "bg-[var(--brand-2)]" },
             { label: "Remote", value: mode.get("remote") ?? 0, className: "bg-success" },
           ]}
         />

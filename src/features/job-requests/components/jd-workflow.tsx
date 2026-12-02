@@ -84,7 +84,7 @@ export function JdWorkflow({
   const showFeedback = !!jd.review_feedback && (jd.status === "changes_requested" || jd.status === "approved");
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-muted/50 p-4">
+    <div className="space-y-3 rounded-2xl border border-border bg-surface-muted/50 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <JdStatusBadge status={jd.status} label={jd.status_label} />
         <p className="min-w-0 flex-1 text-sm text-muted">{guidance(jd, role)}</p>

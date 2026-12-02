@@ -11,7 +11,7 @@ import type { Employee, JobDescription, JobRequest, RoleInfo, SessionUser } from
 
 const ROLE_COLOR: Record<string, string> = {
   org_admin: "bg-brand",
-  ta: "bg-accent-2",
+  ta: "bg-[var(--brand-2)]",
   interviewer: "bg-amber-400",
   employee: "bg-success",
 };
@@ -51,6 +51,11 @@ export function AdminDashboard({
     <Bento>
       {/* Hero */}
       <Tile tone="brand" className="flex flex-col justify-between col-span-2 lg:col-span-6 lg:row-span-2">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/15" aria-hidden />
+        <div
+          className="pointer-events-none absolute -bottom-24 right-10 size-56 rounded-full bg-white/10"
+          aria-hidden
+        />
         <div className="relative">
           <p className="text-sm opacity-80">{user.organization.name}</p>
           <h2 className="mt-1 text-3xl font-semibold tracking-tight">Hello, {user.full_name.split(" ")[0]}</h2>
@@ -62,13 +67,13 @@ export function AdminDashboard({
         <div className="relative mt-8 flex flex-wrap gap-3">
           <button
             onClick={() => setModal({ kind: "employees", title: "Add employee", add: true })}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-ink transition hover:bg-white/90"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-indigo-900 transition hover:bg-white/90"
           >
             Add employee {ICONS.arrow}
           </button>
           <Link
             href="/job-requests/new"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-medium ring-1 ring-white/20 transition hover:bg-white/20"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/20 px-4 text-sm font-medium transition hover:bg-white/30"
           >
             Raise job request
           </Link>

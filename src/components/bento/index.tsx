@@ -42,11 +42,11 @@ export function Tile({
       {...interactive}
       className={cx(
         onClick &&
-          "cursor-pointer transition duration-200 hover:border-border-strong hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-        "relative overflow-hidden rounded-xl p-5 shadow-[var(--shadow)] sm:p-6",
+          "cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        "relative overflow-hidden rounded-2xl p-5 shadow-[var(--shadow)] sm:p-6",
         tone === "default" && "border border-border bg-surface",
-        tone === "soft" && "border border-brand/15 bg-brand-soft",
-        tone === "brand" && "bg-[image:var(--hero)] text-white ring-1 ring-white/5",
+        tone === "soft" && "border border-transparent bg-brand-soft",
+        tone === "brand" && "bg-[image:var(--hero)] text-white",
         className,
       )}
     >
@@ -58,7 +58,7 @@ export function Tile({
 export function TileTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="text-sm font-semibold tracking-tight text-ink">{children}</h2>
+      <h2 className="text-sm font-semibold tracking-tight">{children}</h2>
       {action}
     </div>
   );
@@ -82,11 +82,15 @@ export function StatTile({
   return (
     <Tile className={cx("flex flex-col justify-between", className)} onClick={onClick} hint={`${label}: open details`}>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-muted">{label}</p>
-        {icon && <span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-brand">{icon}</span>}
+        <p className="text-sm text-muted">{label}</p>
+        {icon && (
+          <span className="grid size-9 place-items-center rounded-xl bg-[image:var(--hero)] text-white shadow-sm">
+            {icon}
+          </span>
+        )}
       </div>
       <div className="mt-4">
-        <p className="text-3xl font-semibold tabular-nums tracking-tight text-ink">{value}</p>
+        <p className="text-4xl font-semibold tracking-tight">{value}</p>
         {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
       </div>
     </Tile>
@@ -104,7 +108,7 @@ export function DistributionBar({ segments }: { segments: Segment[] }) {
   const total = segments.reduce((n, s) => n + s.value, 0);
   return (
     <div>
-      <div className="flex h-2.5 overflow-hidden rounded-full bg-surface-muted" role="img" aria-label="Distribution">
+      <div className="flex h-3 overflow-hidden rounded-full bg-surface-muted" role="img" aria-label="Distribution">
         {total > 0 &&
           segments
             .filter((s) => s.value > 0)
@@ -145,7 +149,10 @@ export function BarList({ items }: { items: { label: string; value: number }[] }
             <span className="font-medium tabular-nums">{i.value}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
-            <div className="h-full rounded-full bg-brand" style={{ width: `${(i.value / max) * 100}%` }} />
+            <div
+              className="h-full rounded-full bg-[image:var(--hero)]"
+              style={{ width: `${(i.value / max) * 100}%` }}
+            />
           </div>
         </li>
       ))}
