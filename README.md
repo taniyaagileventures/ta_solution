@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TA Solution
 
-## Getting Started
+Organization setup and role management, built with **Next.js** (frontend) and **Django REST Framework** (backend).
 
-First, run the development server:
+## What's included
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Organization setup** — anyone can create an organization; they become its Organization Admin.
+- **Roles** — Organization Admin, Talent Acquisition (TA), Interviewer, Employee.
+- **Employees** — the Organization Admin adds employees to their organization, assigns roles, edits details, and deactivates/reactivates accounts.
+- Multi-tenant: every API call is scoped to the caller's organization.
+
+## Run the backend (http://localhost:8000)
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py makemigrations accounts organizations
+python manage.py migrate
+python manage.py runserver
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+SQLite is used by default. To use PostgreSQL, set the `DB_*` variables (see `backend/.env.example`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run the frontend (http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm install
+npm run dev
+```
 
-## Learn More
+The API URL defaults to `http://localhost:8000/api`; override it with `NEXT_PUBLIC_API_URL`.
 
-To learn more about Next.js, take a look at the following resources:
+## API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Path | Who |
+| --- | --- | --- |
+| POST | `/api/auth/register-organization/` | Public |
+| POST | `/api/auth/login/`, `/api/auth/refresh/` | Public |
+| GET | `/api/auth/me/` | Any member |
+| POST | `/api/auth/change-password/` | Any member |
+| GET | `/api/organization/` | Any member |
+| PATCH | `/api/organization/` | Org Admin |
+| GET | `/api/roles/` | Any member |
+| GET | `/api/employees/` (`?q=&role=&status=`) | Any member (non-admins see active employees only) |
+| POST, PATCH, DELETE | `/api/employees/` , `/api/employees/<id>/` | Org Admin (DELETE deactivates) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rules: an admin cannot change their own role or deactivate themselves, so an organization always keeps an admin. New employees receive a one-time temporary password that the admin shares with them.
