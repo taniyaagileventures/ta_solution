@@ -7,6 +7,7 @@ Organization setup and role management, built with **Next.js** (frontend) and **
 - **Organization setup** — anyone can create an organization; they become its Organization Admin.
 - **Roles** — Organization Admin, Talent Acquisition (TA), Interviewer, Employee.
 - **Employees** — the Organization Admin adds employees to their organization, assigns roles, edits details, and deactivates/reactivates accounts.
+- **Job requests** — the Organization Admin raises a hiring request (18 required fields, from the "Minimum Mandatory Fields for New Hiring" spec); Talent Acquisition can view all requests in the organization.
 - Multi-tenant: every API call is scoped to the caller's organization.
 
 ## Run the backend (http://localhost:8000)
@@ -44,6 +45,8 @@ The API URL defaults to `http://localhost:8000/api`; override it with `NEXT_PUBL
 | PATCH | `/api/organization/` | Org Admin |
 | GET | `/api/roles/` | Any member |
 | GET | `/api/employees/` (`?q=&role=&status=`) | Any member (non-admins see active employees only) |
+| POST | `/api/job-requests/` | Org Admin |
+| GET | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA |
 | POST, PATCH, DELETE | `/api/employees/` , `/api/employees/<id>/` | Org Admin (DELETE deactivates) |
 
 Rules: an admin cannot change their own role or deactivate themselves, so an organization always keeps an admin. New employees receive a one-time temporary password that the admin shares with them.

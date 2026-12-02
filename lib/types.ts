@@ -38,6 +38,45 @@ export interface RoleInfo {
   member_count: number;
 }
 
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export interface JobRequestForm {
+  required_fields: string[];
+  employment_types: Option[];
+  work_modes: Option[];
+  hiring_types: Option[];
+  priorities: Option[];
+}
+
+export interface JobRequest {
+  id: string;
+  reference: string;
+  raised_by_name: string;
+  created_at: string;
+  job_title: string;
+  department: string;
+  hiring_manager: string;
+  hiring_manager_name: string;
+  positions: number;
+  employment_type: string;
+  work_mode: string;
+  work_location: string;
+  hiring_type: string;
+  priority: "high" | "medium" | "low";
+  target_joining_date: string;
+  job_description: string;
+  required_skills: string[];
+  minimum_experience: string;
+  education_qualification: string;
+  salary_min: string;
+  salary_max: string;
+  currency: string;
+  business_justification: string;
+}
+
 export const ROLE_LABELS: Record<RoleKey, string> = {
   org_admin: "Organization Admin",
   ta: "Talent Acquisition",
