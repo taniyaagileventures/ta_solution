@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { OtpStep } from "@/components/auth/otp-step";
 import { Alert, Button, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import type { Challenge } from "@/lib/auth";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -12,17 +14,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      await login(email.trim(), password);
+      setChallenge(await login(email.trim(), password));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unable to sign in.");
+    } finally {
       setBusy(false);
     }
+  }
+
+  if (challenge) {
+    return (
+      <OtpStep
+        kind="login"
+        initial={challenge}
+        onBack={() => {
+          setChallenge(null);
+          setPassword("");
+        }}
+      />
+    );
   }
 
   return (

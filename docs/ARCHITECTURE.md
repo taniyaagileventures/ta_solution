@@ -22,7 +22,13 @@ Browser ── Next.js (App Router, client components) ──HTTP/JSON + JWT─�
   by the caller's organization, so other tenants' records are simply not found (404).
 - Roles: `org_admin`, `ta`, `interviewer`, `employee`. Permission classes (`HasOrganization`, `IsOrgAdmin`,
   `IsAdminOrTA`, `IsTA`) are chosen per view action.
-- Authentication is JWT (`djangorestframework-simplejwt`): short-lived access token, refresh token.
+- Authentication is JWT (`djangorestframework-simplejwt`): short-lived access token, refresh token. Tokens are only
+  issued after a second factor: sign-in checks email + password, emails a one-time code and issues tokens when it is
+  confirmed. Sign-up works the same way, and the organization and admin are created only after the code is verified.
+  Codes live in `EmailChallenge` (`apps/accounts/otp.py`): 6 digits, keyed hash only, 10-minute expiry, 5 attempts,
+  resend cooldown and send limit. Employees are created with `must_change_password`; `HasOrganization` blocks every
+  endpoint except `/auth/me/` and `/auth/change-password/` until they choose their own password. Email goes through
+  Django's mail backend (SMTP when `EMAIL_HOST` is set, console otherwise).
 - All errors are normalized to `{"detail": str, "errors": {field: [messages]}}` (`config/exceptions.py`); the frontend
   depends on this shape.
 

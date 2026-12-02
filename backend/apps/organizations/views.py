@@ -4,6 +4,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.emails import send_employee_credentials
+
 from .models import Membership
 from .permissions import IsOrgAdmin, get_membership
 from .roles import ROLE_CATALOG
@@ -86,8 +88,15 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         membership = serializer.save()
         data = EmployeeSerializer(membership).data
-        # Shown once to the admin so they can hand it to the new employee.
-        data["temporary_password"] = membership.temporary_password
+        data["email_sent"] = send_employee_credentials(
+            to=data["email"],
+            full_name=data["full_name"],
+            organization=membership.organization.name,
+            temporary_password=membership.temporary_password,
+        )
+        if not data["email_sent"]:
+            # Delivery failed: show the password once so the admin can share it another way.
+            data["temporary_password"] = membership.temporary_password
         return Response(data, status=status.HTTP_201_CREATED)
 
     def partial_update(self, request, *args, **kwargs):

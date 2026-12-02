@@ -8,6 +8,7 @@ export interface SessionUser {
   job_title: string;
   department: string;
   organization: { id: string; name: string; slug: string };
+  must_change_password: boolean;
 }
 
 export interface Organization {
