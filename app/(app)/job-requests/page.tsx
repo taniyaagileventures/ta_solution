@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Alert, Card, Modal, PageHeader, Spinner } from "@/components/ui";
+import { Alert, Card, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { RequestDetails, label } from "@/components/job-request-details";
+import { label } from "@/components/job-request-details";
+import { JobRequestModal } from "@/components/job-request-modal";
 import type { JobRequest } from "@/lib/types";
 
 export default function JobRequestsPage() {
@@ -123,27 +124,17 @@ export default function JobRequestsPage() {
         </Card>
       )}
 
-      <Modal
-        open={!!selected}
-        title={selected ? `${selected.reference} · ${selected.job_title}` : ""}
-        onClose={() => setSelected(null)}
-      >
-        {selected && (
-          <div className="space-y-6">
-            <RequestDetails r={selected} />
-            {isAdmin && (
-              <div className="flex justify-end border-t border-border pt-4">
-                <Link
-                  href={`/job-requests/${selected.id}/edit`}
-                  className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-contrast hover:bg-brand-hover"
-                >
-                  Edit request
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
+      {selected && (
+        <JobRequestModal
+          key={selected.id}
+          request={selected}
+          onClose={() => setSelected(null)}
+          onJdSaved={(id, jd) => {
+            setRequests((list) => list?.map((r) => (r.id === id ? { ...r, job_description: jd } : r)) ?? list);
+            setSelected((s) => (s && s.id === id ? { ...s, job_description: jd } : s));
+          }}
+        />
+      )}
     </>
   );
 }

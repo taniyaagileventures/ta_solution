@@ -245,7 +245,7 @@ export function Modal({
         aria-label={title}
         className={cx(
           "relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl",
-          size === "xl" ? "max-w-3xl" : "max-w-lg",
+          size === "xl" ? "max-w-4xl" : "max-w-lg",
         )}
       >
         <div className="mb-5 flex items-center justify-between">

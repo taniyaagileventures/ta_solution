@@ -5,7 +5,7 @@ import { Bento, DistributionBar, ICONS, StatTile, Tile, TileTitle, timeAgo } fro
 import { Avatar, RoleBadge, Spinner } from "@/components/ui";
 import { useState } from "react";
 import { EmployeesModal, RequestsModal, type EmployeeFilter } from "./modals";
-import type { Employee, JobRequest, RoleInfo, SessionUser } from "@/lib/types";
+import type { Employee, JobDescription, JobRequest, RoleInfo, SessionUser } from "@/lib/types";
 
 const ROLE_COLOR: Record<string, string> = {
   org_admin: "bg-brand",
@@ -27,12 +27,14 @@ export function AdminDashboard({
   employees,
   requests,
   onChanged,
+  onJdSaved,
 }: {
   user: SessionUser;
   roles: RoleInfo[] | null;
   employees: Employee[] | null;
   requests: JobRequest[] | null;
   onChanged: () => void;
+  onJdSaved: (requestId: string, jd: JobDescription) => void;
 }) {
   const [modal, setModal] = useState<Modal | null>(null);
   const close = () => setModal(null);
@@ -202,7 +204,7 @@ export function AdminDashboard({
           subtitle={modal.subtitle}
           requests={modal.id ? requests.filter((r) => r.id === modal.id) : modal.sort ? [...requests].sort((a, b) => b.openings - a.openings) : requests}
           initialId={modal.id}
-          isAdmin
+          onJdSaved={onJdSaved}
           onClose={close}
         />
       )}

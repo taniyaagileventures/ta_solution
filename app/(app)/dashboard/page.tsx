@@ -5,7 +5,7 @@ import { Bento, Tile } from "@/components/bento";
 import { RoleBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { Employee, JobRequest, RoleInfo, RoleKey } from "@/lib/types";
+import type { Employee, JobDescription, JobRequest, RoleInfo, RoleKey } from "@/lib/types";
 import { AdminDashboard } from "./_components/admin-dashboard";
 import { TADashboard } from "./_components/ta-dashboard";
 
@@ -40,10 +40,14 @@ export default function DashboardPage() {
     if (isAdmin) loadPeople();
   }, [isAdmin, loadPeople]);
 
+  const onJdSaved = useCallback((id: string, jd: JobDescription) => {
+    setRequests((list) => list?.map((r) => (r.id === id ? { ...r, job_description: jd } : r)) ?? list);
+  }, []);
+
   if (!user) return null;
 
-  if (isAdmin) return <AdminDashboard user={user} roles={roles} employees={employees} requests={requests} onChanged={loadPeople} />;
-  if (role === "ta") return <TADashboard user={user} requests={requests} />;
+  if (isAdmin) return <AdminDashboard user={user} roles={roles} employees={employees} requests={requests} onChanged={loadPeople} onJdSaved={onJdSaved} />;
+  if (role === "ta") return <TADashboard user={user} requests={requests} onJdSaved={onJdSaved} />;
 
   return (
     <Bento>

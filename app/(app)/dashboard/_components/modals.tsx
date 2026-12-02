@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AddEmployeeModal, CredentialsModal, EditEmployeeModal } from "@/components/employee-modals";
-import { RequestDetails, label } from "@/components/job-request-details";
+import { label } from "@/components/job-request-details";
+import { JobRequestModal } from "@/components/job-request-modal";
 import { timeAgo } from "@/components/bento";
 import { Alert, Avatar, Button, Modal, RoleBadge, StatusBadge, controlClass } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { ROLE_KEYS, ROLE_LABELS } from "@/lib/types";
-import type { Employee, JobRequest } from "@/lib/types";
+import type { Employee, JobDescription, JobRequest } from "@/lib/types";
 
 export interface EmployeeFilter {
   role?: string;
@@ -171,7 +171,7 @@ export function RequestsModal({
   requests,
   groupBy,
   initialId,
-  isAdmin,
+  onJdSaved,
   onClose,
 }: {
   title: string;
@@ -179,7 +179,7 @@ export function RequestsModal({
   requests: JobRequest[];
   groupBy?: (r: JobRequest) => string;
   initialId?: string;
-  isAdmin: boolean;
+  onJdSaved?: (requestId: string, jd: JobDescription) => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
@@ -203,28 +203,12 @@ export function RequestsModal({
 
   if (selected) {
     return (
-      <Modal open size="xl" title={`${selected.reference} · ${selected.job_title}`} onClose={onClose}>
-        <div className="space-y-6">
-          <RequestDetails r={selected} />
-          <div className="flex justify-between gap-2 border-t border-border pt-4">
-            {initialId ? (
-              <span />
-            ) : (
-              <Button variant="secondary" onClick={() => setSelectedId("")}>
-                ← Back to list
-              </Button>
-            )}
-            {isAdmin && (
-              <Link
-                href={`/job-requests/${selected.id}/edit`}
-                className="inline-flex h-10 items-center rounded-lg bg-[image:var(--hero)] px-4 text-sm font-medium text-white hover:brightness-110"
-              >
-                Edit request
-              </Link>
-            )}
-          </div>
-        </div>
-      </Modal>
+      <JobRequestModal
+        request={selected}
+        onClose={onClose}
+        onBack={initialId ? undefined : () => setSelectedId("")}
+        onJdSaved={onJdSaved}
+      />
     );
   }
 

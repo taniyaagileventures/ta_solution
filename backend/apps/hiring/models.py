@@ -99,3 +99,34 @@ class JobRequest(models.Model):
 
     def __str__(self):
         return f"{self.reference} {self.job_title}"
+
+
+class JDSource(models.TextChoices):
+    AI = "ai", "Generated with AI"
+    MANUAL = "manual", "Written manually"
+
+
+class JobDescription(models.Model):
+    """The job description Talent Acquisition prepares for a job request (one per request)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    job_request = models.OneToOneField(JobRequest, on_delete=models.CASCADE, related_name="job_description")
+    title = models.CharField(max_length=150)
+    overview = models.TextField()
+    responsibilities = models.JSONField(default=list)
+    required_qualifications = models.JSONField(default=list)
+    preferred_qualifications = models.JSONField(default=list, blank=True)
+    skills = models.JSONField(default=list, blank=True)
+    compensation = models.CharField(max_length=300, blank=True)
+    benefits = models.JSONField(default=list, blank=True)
+    additional_info = models.TextField(blank=True)
+
+    source = models.CharField(max_length=10, choices=JDSource.choices, default=JDSource.MANUAL)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="job_descriptions"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"JD for {self.job_request}"
