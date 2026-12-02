@@ -12,16 +12,20 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Organization details and your account." />
+      <PageHeader
+        title="Settings"
+        description={isAdmin ? "Organization details and your account." : "Your account."}
+      />
       <div className="space-y-6">
-        <OrganizationCard canEdit={isAdmin} onSaved={reload} />
+        {isAdmin && <OrganizationCard onSaved={reload} />}
         <PasswordCard />
       </div>
     </>
   );
 }
 
-function OrganizationCard({ canEdit, onSaved }: { canEdit: boolean; onSaved: () => Promise<void> }) {
+/** Organization settings — rendered for organization admins only. */
+function OrganizationCard({ onSaved }: { onSaved: () => Promise<void> }) {
   const [org, setOrg] = useState<Organization | null>(null);
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -64,16 +68,12 @@ function OrganizationCard({ canEdit, onSaved }: { canEdit: boolean; onSaved: () 
       ) : (
         <form onSubmit={save} className="mt-4 max-w-md space-y-4">
           {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
-          <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} required />
-          <TextField label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} disabled={!canEdit} />
+          <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <TextField label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} />
           <TextField label="Organization ID" value={org.slug} disabled readOnly />
-          {canEdit ? (
-            <Button type="submit" loading={busy}>
-              Save changes
-            </Button>
-          ) : (
-            <p className="text-xs text-muted">Only organization admins can edit these details.</p>
-          )}
+          <Button type="submit" loading={busy}>
+            Save changes
+          </Button>
         </form>
       )}
     </Card>

@@ -19,14 +19,14 @@ export default function DashboardPage() {
 
   if (!user) return null;
   const isAdmin = user.role === "org_admin";
-  const total = roles?.reduce((n, r) => n + r.member_count, 0) ?? 0;
+  const total = roles?.reduce((n, r) => n + (r.member_count ?? 0), 0) ?? 0;
   const myRole = roles?.find((r) => r.key === user.role);
 
   return (
     <>
       <PageHeader
         title={`Hello, ${user.full_name.split(" ")[0]}`}
-        description={`${user.organization.name} · your workspace overview`}
+        description={`${user.organization.name} · your workspace`}
         action={
           isAdmin && (
             <Link
@@ -43,18 +43,21 @@ export default function DashboardPage() {
         <Spinner />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <Card className="p-5 lg:col-span-1">
-              <p className="text-sm text-muted">Active employees</p>
-              <p className="mt-2 text-3xl font-semibold">{total}</p>
-            </Card>
-            {roles.map((r) => (
-              <Card key={r.key} className="p-5">
-                <p className="text-sm text-muted">{r.label}</p>
-                <p className="mt-2 text-3xl font-semibold">{r.member_count}</p>
+          {/* Employee counts are visible to organization admins only. */}
+          {isAdmin && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <Card className="p-5 lg:col-span-1">
+                <p className="text-sm text-muted">Active employees</p>
+                <p className="mt-2 text-3xl font-semibold">{total}</p>
               </Card>
-            ))}
-          </div>
+              {roles.map((r) => (
+                <Card key={r.key} className="p-5">
+                  <p className="text-sm text-muted">{r.label}</p>
+                  <p className="mt-2 text-3xl font-semibold">{r.member_count ?? 0}</p>
+                </Card>
+              ))}
+            </div>
+          )}
 
           <Card className="p-6">
             <div className="flex flex-wrap items-center gap-3">

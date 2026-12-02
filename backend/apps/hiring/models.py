@@ -3,13 +3,14 @@ import uuid
 from django.conf import settings
 from django.db import models
 
-from apps.organizations.models import Membership, Organization
+from apps.organizations.models import Organization
 
 
-class EmploymentType(models.TextChoices):
-    FULL_TIME = "full_time", "Full-Time"
+class JobType(models.TextChoices):
+    FULL_TIME = "full_time", "Full-time"
+    PART_TIME = "part_time", "Part-time"
     CONTRACT = "contract", "Contract"
-    INTERN = "intern", "Intern"
+    INTERNSHIP = "internship", "Internship"
 
 
 class WorkMode(models.TextChoices):
@@ -18,22 +19,41 @@ class WorkMode(models.TextChoices):
     REMOTE = "remote", "Remote"
 
 
-class HiringType(models.TextChoices):
-    NEW = "new", "New Hiring"
-    BACKFILL = "backfill", "Backfill"
-    REPLACEMENT = "replacement", "Replacement"
+class ExperienceLevel(models.TextChoices):
+    FRESHER = "fresher", "Fresher"
+    JUNIOR = "junior", "Junior"
+    MID = "mid", "Mid"
+    SENIOR = "senior", "Senior"
+    LEAD = "lead", "Lead"
 
 
-class Priority(models.TextChoices):
-    HIGH = "high", "High"
-    MEDIUM = "medium", "Medium"
-    LOW = "low", "Low"
+class Education(models.TextChoices):
+    TWELFTH = "12th", "12th"
+    DIPLOMA = "diploma", "Diploma"
+    GRADUATE = "graduate", "Graduate"
+    POST_GRADUATE = "post_graduate", "Post-graduate"
+    PHD = "phd", "PhD"
+
+
+class SalaryPeriod(models.TextChoices):
+    PER_MONTH = "per_month", "Per month"
+    PER_YEAR = "per_year", "Per year"
+
+
+class Benefit(models.TextChoices):
+    HEALTH_INSURANCE = "health_insurance", "Health insurance"
+    PF = "pf", "PF"
+    BONUS = "bonus", "Bonus"
+    PAID_LEAVE = "paid_leave", "Paid leave"
+    GRATUITY = "gratuity", "Gratuity"
+    LEARNING_BUDGET = "learning_budget", "Learning budget"
 
 
 class JobRequest(models.Model):
-    """A hiring request raised by an Organization Admin and visible to TA.
+    """A job requisition raised by an Organization Admin and visible to TA.
 
-    Fields follow the "Minimum Mandatory Fields for New Hiring" specification.
+    Fields follow the "Job Requisition Form: Minimum Fields" specification;
+    fields 1-13 are required, salary (14) and benefits (15) are optional.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -43,33 +63,27 @@ class JobRequest(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="job_requests_raised"
     )
 
-    # 1. Position information
-    job_title = models.CharField(max_length=150)
-    department = models.CharField(max_length=120)
-    hiring_manager = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
-    positions = models.PositiveIntegerField()
-    employment_type = models.CharField(max_length=20, choices=EmploymentType.choices)
-    work_mode = models.CharField(max_length=20, choices=WorkMode.choices)
-    work_location = models.CharField(max_length=150)
+    job_title = models.CharField(max_length=150)  # 1
+    department = models.CharField(max_length=120)  # 2
+    job_type = models.CharField(max_length=20, choices=JobType.choices)  # 3
+    work_mode = models.CharField(max_length=20, choices=WorkMode.choices)  # 4
+    location = models.CharField(max_length=150)  # 5
+    openings = models.PositiveIntegerField()  # 6
+    experience_level = models.CharField(max_length=20, choices=ExperienceLevel.choices)  # 7
+    experience_min = models.PositiveSmallIntegerField()  # 8
+    experience_max = models.PositiveSmallIntegerField()  # 8
+    minimum_education = models.CharField(max_length=20, choices=Education.choices)  # 9
+    skills_technical = models.JSONField(default=list)  # 10
+    skills_soft = models.JSONField(default=list)  # 11
+    job_summary = models.TextField()  # 12
+    key_responsibilities = models.TextField()  # 13
 
-    # 2. Hiring details
-    hiring_type = models.CharField(max_length=20, choices=HiringType.choices)
-    priority = models.CharField(max_length=10, choices=Priority.choices)
-    target_joining_date = models.DateField()
-
-    # 3. Candidate requirements
-    job_description = models.TextField()
-    required_skills = models.JSONField(default=list)
-    minimum_experience = models.DecimalField(max_digits=4, decimal_places=1)
-    education_qualification = models.CharField(max_length=150)
-
-    # 4. Compensation (annual)
-    salary_min = models.DecimalField(max_digits=12, decimal_places=2)
-    salary_max = models.DecimalField(max_digits=12, decimal_places=2)
+    salary_min = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)  # 14
+    salary_max = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)  # 14
+    salary_period = models.CharField(max_length=10, choices=SalaryPeriod.choices, default=SalaryPeriod.PER_YEAR)
     currency = models.CharField(max_length=3, default="INR")
-
-    # 5. Business justification
-    business_justification = models.TextField()
+    benefits = models.JSONField(default=list, blank=True)  # 15
+    benefits_other = models.CharField(max_length=200, blank=True)  # 15
 
     created_at = models.DateTimeField(auto_now_add=True)
 

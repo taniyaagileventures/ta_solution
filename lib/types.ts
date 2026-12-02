@@ -35,7 +35,8 @@ export interface RoleInfo {
   scope: string;
   description: string;
   responsibilities: string[];
-  member_count: number;
+  /** Only present for organization admins. */
+  member_count?: number;
 }
 
 export interface Option {
@@ -45,10 +46,13 @@ export interface Option {
 
 export interface JobRequestForm {
   required_fields: string[];
-  employment_types: Option[];
+  optional_fields: string[];
+  job_types: Option[];
   work_modes: Option[];
-  hiring_types: Option[];
-  priorities: Option[];
+  experience_levels: Option[];
+  education_levels: Option[];
+  salary_periods: Option[];
+  benefits: Option[];
 }
 
 export interface JobRequest {
@@ -58,23 +62,24 @@ export interface JobRequest {
   created_at: string;
   job_title: string;
   department: string;
-  hiring_manager: string;
-  hiring_manager_name: string;
-  positions: number;
-  employment_type: string;
+  job_type: string;
   work_mode: string;
-  work_location: string;
-  hiring_type: string;
-  priority: "high" | "medium" | "low";
-  target_joining_date: string;
-  job_description: string;
-  required_skills: string[];
-  minimum_experience: string;
-  education_qualification: string;
-  salary_min: string;
-  salary_max: string;
+  location: string;
+  openings: number;
+  experience_level: string;
+  experience_min: number;
+  experience_max: number;
+  minimum_education: string;
+  skills_technical: string[];
+  skills_soft: string[];
+  job_summary: string;
+  key_responsibilities: string;
+  salary_min: string | null;
+  salary_max: string | null;
+  salary_period: string;
   currency: string;
-  business_justification: string;
+  benefits: string[];
+  benefits_other: string;
 }
 
 export const ROLE_LABELS: Record<RoleKey, string> = {

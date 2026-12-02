@@ -2,44 +2,45 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Alert, Card, Modal, PageHeader, Spinner, cx } from "@/components/ui";
+import { Alert, Card, Modal, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { JobRequest } from "@/lib/types";
 
 const LABELS: Record<string, string> = {
-  full_time: "Full-Time",
+  full_time: "Full-time",
+  part_time: "Part-time",
   contract: "Contract",
-  intern: "Intern",
+  internship: "Internship",
   onsite: "Onsite",
   hybrid: "Hybrid",
   remote: "Remote",
-  new: "New Hiring",
-  backfill: "Backfill",
-  replacement: "Replacement",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+  fresher: "Fresher",
+  junior: "Junior",
+  mid: "Mid",
+  senior: "Senior",
+  lead: "Lead",
+  "12th": "12th",
+  diploma: "Diploma",
+  graduate: "Graduate",
+  post_graduate: "Post-graduate",
+  phd: "PhD",
+  per_month: "per month",
+  per_year: "per year",
+  health_insurance: "Health insurance",
+  pf: "PF",
+  bonus: "Bonus",
+  paid_leave: "Paid leave",
+  gratuity: "Gratuity",
+  learning_budget: "Learning budget",
 };
 const label = (v: string) => LABELS[v] ?? v;
 
-const priorityTone: Record<string, string> = {
-  high: "bg-danger-soft text-danger",
-  medium: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
-  low: "bg-surface-muted text-muted",
-};
-
-function PriorityBadge({ value }: { value: string }) {
-  return (
-    <span className={cx("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", priorityTone[value])}>
-      {label(value)}
-    </span>
-  );
-}
-
 const fmtDate = (d: string) => new Date(d).toLocaleDateString(undefined, { dateStyle: "medium" });
-const money = (r: JobRequest) =>
-  `${r.currency} ${Number(r.salary_min).toLocaleString()} – ${Number(r.salary_max).toLocaleString()}`;
+const salary = (r: JobRequest) =>
+  r.salary_min === null || r.salary_max === null
+    ? "Not specified"
+    : `${r.currency} ${Number(r.salary_min).toLocaleString()} – ${Number(r.salary_max).toLocaleString()} ${label(r.salary_period)}`;
 
 export default function JobRequestsPage() {
   const { user } = useAuth();
@@ -77,8 +78,8 @@ export default function JobRequestsPage() {
         title="Job requests"
         description={
           isAdmin
-            ? "Raise hiring requests for your organization. Talent Acquisition sees them here."
-            : "Hiring requests raised by your organization admin."
+            ? "Raise job requests for your organization. Talent Acquisition sees them here."
+            : "Job requests raised by your organization admin."
         }
         action={
           isAdmin && (
@@ -108,10 +109,11 @@ export default function JobRequestsPage() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Request</th>
                   <th className="hidden px-4 py-3 font-medium md:table-cell">Department</th>
-                  <th className="px-4 py-3 font-medium">Positions</th>
-                  <th className="px-4 py-3 font-medium">Priority</th>
-                  <th className="hidden px-4 py-3 font-medium sm:table-cell">Target joining</th>
-                  <th className="hidden px-4 py-3 font-medium lg:table-cell">Hiring manager</th>
+                  <th className="px-4 py-3 font-medium">Openings</th>
+                  <th className="hidden px-4 py-3 font-medium sm:table-cell">Type</th>
+                  <th className="hidden px-4 py-3 font-medium lg:table-cell">Location</th>
+                  <th className="hidden px-4 py-3 font-medium lg:table-cell">Level</th>
+                  {isAdmin && <th className="px-4 py-3" />}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border border-t border-border">
@@ -130,12 +132,23 @@ export default function JobRequestsPage() {
                       <p className="text-xs text-muted">{r.reference}</p>
                     </td>
                     <td className="hidden px-4 py-3 text-muted md:table-cell">{r.department}</td>
-                    <td className="px-4 py-3">{r.positions}</td>
-                    <td className="px-4 py-3">
-                      <PriorityBadge value={r.priority} />
+                    <td className="px-4 py-3">{r.openings}</td>
+                    <td className="hidden px-4 py-3 text-muted sm:table-cell">
+                      {label(r.job_type)} · {label(r.work_mode)}
                     </td>
-                    <td className="hidden px-4 py-3 text-muted sm:table-cell">{fmtDate(r.target_joining_date)}</td>
-                    <td className="hidden px-4 py-3 text-muted lg:table-cell">{r.hiring_manager_name}</td>
+                    <td className="hidden px-4 py-3 text-muted lg:table-cell">{r.location}</td>
+                    <td className="hidden px-4 py-3 text-muted lg:table-cell">{label(r.experience_level)}</td>
+                    {isAdmin && (
+                      <td className="px-4 py-3 text-right">
+                        <Link
+                          href={`/job-requests/${r.id}/edit`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-medium transition hover:bg-surface-muted"
+                        >
+                          Edit
+                        </Link>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -144,8 +157,26 @@ export default function JobRequestsPage() {
         </Card>
       )}
 
-      <Modal open={!!selected} title={selected ? `${selected.reference} · ${selected.job_title}` : ""} onClose={() => setSelected(null)}>
-        {selected && <Details r={selected} />}
+      <Modal
+        open={!!selected}
+        title={selected ? `${selected.reference} · ${selected.job_title}` : ""}
+        onClose={() => setSelected(null)}
+      >
+        {selected && (
+          <div className="space-y-6">
+            <Details r={selected} />
+            {isAdmin && (
+              <div className="flex justify-end border-t border-border pt-4">
+                <Link
+                  href={`/job-requests/${selected.id}/edit`}
+                  className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-contrast hover:bg-brand-hover"
+                >
+                  Edit request
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </Modal>
     </>
   );
@@ -160,33 +191,49 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
+function Tags({ items }: { items: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((s) => (
+        <span key={s} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand">
+          {s}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Details({ r }: { r: JobRequest }) {
+  const benefits = [...r.benefits.map(label), ...(r.benefits_other ? [r.benefits_other] : [])];
   return (
     <dl className="space-y-3">
       <Row k="Department" v={r.department} />
-      <Row k="Hiring manager" v={r.hiring_manager_name} />
-      <Row k="Positions" v={r.positions} />
-      <Row k="Employment" v={`${label(r.employment_type)} · ${label(r.work_mode)} · ${r.work_location}`} />
-      <Row k="Hiring type" v={label(r.hiring_type)} />
-      <Row k="Priority" v={<PriorityBadge value={r.priority} />} />
-      <Row k="Target joining" v={fmtDate(r.target_joining_date)} />
-      <Row k="Description" v={<p className="whitespace-pre-wrap">{r.job_description}</p>} />
+      <Row k="Job type" v={label(r.job_type)} />
+      <Row k="Work mode" v={label(r.work_mode)} />
+      <Row k="Location" v={r.location} />
+      <Row k="Openings" v={r.openings} />
+      <Row k="Experience level" v={label(r.experience_level)} />
+      <Row k="Experience" v={`${r.experience_min} – ${r.experience_max} years`} />
+      <Row k="Minimum education" v={label(r.minimum_education)} />
+      <Row k="Technical skills" v={<Tags items={r.skills_technical} />} />
+      <Row k="Soft skills" v={<Tags items={r.skills_soft} />} />
+      <Row k="Job summary" v={<p className="whitespace-pre-wrap">{r.job_summary}</p>} />
       <Row
-        k="Required skills"
+        k="Responsibilities"
         v={
-          <div className="flex flex-wrap gap-1.5">
-            {r.required_skills.map((s) => (
-              <span key={s} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand">
-                {s}
-              </span>
-            ))}
-          </div>
+          <ul className="list-disc space-y-1 pl-4">
+            {r.key_responsibilities
+              .split("\n")
+              .map((l) => l.trim())
+              .filter(Boolean)
+              .map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+          </ul>
         }
       />
-      <Row k="Min. experience" v={`${Number(r.minimum_experience)} years`} />
-      <Row k="Education" v={r.education_qualification} />
-      <Row k="Salary / budget" v={`${money(r)} per year`} />
-      <Row k="Reason for hiring" v={<p className="whitespace-pre-wrap">{r.business_justification}</p>} />
+      <Row k="Salary range" v={salary(r)} />
+      <Row k="Benefits" v={benefits.length ? <Tags items={benefits} /> : "Not specified"} />
       <Row k="Raised by" v={`${r.raised_by_name} on ${fmtDate(r.created_at)}`} />
     </dl>
   );

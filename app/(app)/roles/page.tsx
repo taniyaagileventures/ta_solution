@@ -19,7 +19,14 @@ export default function RolesPage() {
 
   return (
     <>
-      <PageHeader title="Roles" description="What each role is responsible for, and how many people hold it." />
+      <PageHeader
+        title="Roles"
+        description={
+          user?.role === "org_admin"
+            ? "What each role is responsible for, and how many people hold it."
+            : "What each role is responsible for."
+        }
+      />
       {!roles ? (
         <Spinner />
       ) : (
@@ -28,10 +35,12 @@ export default function RolesPage() {
             <Card key={r.key} className="flex flex-col p-6">
               <div className="flex items-start justify-between gap-3">
                 <RoleBadge role={r.key} />
-                <span className="text-sm text-muted">
-                  <span className="font-semibold text-foreground">{r.member_count}</span>{" "}
-                  {r.member_count === 1 ? "member" : "members"}
-                </span>
+                {r.member_count !== undefined && (
+                  <span className="text-sm text-muted">
+                    <span className="font-semibold text-foreground">{r.member_count}</span>{" "}
+                    {r.member_count === 1 ? "member" : "members"}
+                  </span>
+                )}
               </div>
               <p className="mt-4 text-sm">{r.description}</p>
               <p className="mt-2 text-xs uppercase tracking-wide text-muted">Access scope</p>

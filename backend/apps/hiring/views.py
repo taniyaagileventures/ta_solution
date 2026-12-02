@@ -6,7 +6,7 @@ from apps.organizations.models import Role
 from apps.organizations.permissions import HasOrganization, IsOrgAdmin, get_membership
 
 from .models import JobRequest
-from .serializers import CHOICES, REQUIRED_FIELDS, JobRequestSerializer
+from .serializers import CHOICES, OPTIONAL_FIELDS, REQUIRED_FIELDS, JobRequestSerializer
 
 
 class IsAdminOrTA(HasOrganization):
@@ -20,23 +20,25 @@ class IsAdminOrTA(HasOrganization):
 
 
 class JobRequestViewSet(
-    mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
 ):
-    """Org admins raise requests; org admins and TA can see them. Tenant-scoped."""
+    """Org admins raise and edit requests; org admins and TA can see them. Tenant-scoped."""
 
     serializer_class = JobRequestSerializer
+    http_method_names = ["get", "post", "patch", "put", "head", "options"]
 
     def get_permissions(self):
-        return [IsOrgAdmin()] if self.action == "create" else [IsAdminOrTA()]
+        if self.action in ("create", "update", "partial_update"):
+            return [IsOrgAdmin()]
+        return [IsAdminOrTA()]
 
     def get_queryset(self):
         org = get_membership(self.request).organization
-        qs = JobRequest.objects.filter(organization=org).select_related(
-            "raised_by", "hiring_manager__user"
-        )
-        if priority := self.request.query_params.get("priority"):
-            qs = qs.filter(priority=priority)
-        return qs
+        return JobRequest.objects.filter(organization=org).select_related("raised_by")
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
@@ -53,6 +55,7 @@ class JobRequestFormView(APIView):
         return Response(
             {
                 "required_fields": REQUIRED_FIELDS,
+                "optional_fields": OPTIONAL_FIELDS,
                 **{k: [{"value": v, "label": l} for v, l in opts] for k, opts in CHOICES.items()},
             }
         )
