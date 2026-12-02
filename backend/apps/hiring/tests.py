@@ -184,7 +184,7 @@ class JobRequestTests(APITestCase):
 
 
 class OrganizationVisibilityTests(APITestCase):
-    """Organization settings and per-role employee counts are admin-only."""
+    """Organization settings, roles, and employees are admin-only."""
 
     def setUp(self):
         org = Organization.objects.create(name="Acme", slug="acme")
@@ -200,11 +200,26 @@ class OrganizationVisibilityTests(APITestCase):
             expected = status.HTTP_200_OK if role == Role.ORG_ADMIN else status.HTTP_403_FORBIDDEN
             self.assertEqual(self.client.get("/api/organization/").status_code, expected, role)
 
-    def test_member_counts_only_for_admin(self):
+    def test_roles_endpoint_is_admin_only(self):
         self.client.force_authenticate(user=self.users[Role.ORG_ADMIN])
-        self.assertTrue(all(r["member_count"] == 1 for r in self.client.get("/api/roles/").data))
+        res = self.client.get("/api/roles/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 4)
+        self.assertTrue(all(r["member_count"] == 1 for r in res.data))
+
         for role in (Role.TA, Role.INTERVIEWER, Role.EMPLOYEE):
             self.client.force_authenticate(user=self.users[role])
-            data = self.client.get("/api/roles/").data
-            self.assertEqual(len(data), 4)
-            self.assertTrue(all("member_count" not in r for r in data), role)
+            self.assertEqual(self.client.get("/api/roles/").status_code, status.HTTP_403_FORBIDDEN, role)
+
+    def test_employees_endpoint_is_admin_only(self):
+        self.client.force_authenticate(user=self.users[Role.ORG_ADMIN])
+        list_res = self.client.get("/api/employees/")
+        self.assertEqual(list_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_res.data), 4)
+        detail_url = f"/api/employees/{self.users[Role.EMPLOYEE].membership.id}/"
+        self.assertEqual(self.client.get(detail_url).status_code, status.HTTP_200_OK)
+
+        for role in (Role.TA, Role.INTERVIEWER, Role.EMPLOYEE):
+            self.client.force_authenticate(user=self.users[role])
+            self.assertEqual(self.client.get("/api/employees/").status_code, status.HTTP_403_FORBIDDEN, role)
+            self.assertEqual(self.client.get(detail_url).status_code, status.HTTP_403_FORBIDDEN, role)

@@ -10,6 +10,7 @@
   --brand: #4f46e5;
   --brand-hover: #4338ca;
   --brand-soft: #eceafd;
+  --brand-2: #8b5cf6;
   --brand-contrast: #ffffff;
   --danger: #dc2626;
   --danger-soft: #fdecec;
@@ -28,6 +29,7 @@
     --brand: #818cf8;
     --brand-hover: #a5b4fc;
     --brand-soft: #23264a;
+    --brand-2: #c4b5fd;
     --brand-contrast: #0d0f16;
     --danger: #f87171;
     --danger-soft: #3a1a1d;
@@ -46,6 +48,7 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-2: var(--brand-2);
   --color-brand-contrast: var(--brand-contrast);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);

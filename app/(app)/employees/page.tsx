@@ -53,10 +53,10 @@ export default function EmployeesPage() {
 
   const signedIn = !!user;
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn || !isAdmin) return;
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
-  }, [load, signedIn]);
+  }, [load, signedIn, isAdmin]);
 
   async function setActive(emp: Employee, active: boolean) {
     try {
@@ -66,6 +66,16 @@ export default function EmployeesPage() {
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : "Update failed.");
     }
+  }
+
+  if (!user) return null;
+  if (!isAdmin) {
+    return (
+      <>
+        <PageHeader title="Employees" />
+        <Alert>Only organization admins can view employees.</Alert>
+      </>
+    );
   }
 
   return (
