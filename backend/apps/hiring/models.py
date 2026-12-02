@@ -89,16 +89,14 @@ class JobRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        constraints = [
-            models.UniqueConstraint(fields=["organization", "number"], name="unique_request_number_per_org")
-        ]
+        constraints = [models.UniqueConstraint(fields=["organization", "number"], name="unique_request_number_per_org")]
+
+    def __str__(self):
+        return f"{self.reference} {self.job_title}"
 
     @property
     def reference(self) -> str:
         return f"REQ-{self.number:04d}"
-
-    def __str__(self):
-        return f"{self.reference} {self.job_title}"
 
 
 class JDSource(models.TextChoices):

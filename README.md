@@ -1,56 +1,128 @@
 # TA Solution
 
-Organization setup and role management, built with **Next.js** (frontend) and **Django REST Framework** (backend).
+Organization setup, role management, job requests and AI-assisted job descriptions. The frontend is **Next.js**
+(App Router, React 19, Tailwind CSS 4); the backend is **Django REST Framework** with JWT authentication.
 
-## What's included
+## Features
 
-- **Organization setup** — anyone can create an organization; they become its Organization Admin.
+- **Organization setup** — anyone can create an organization and becomes its Organization Admin.
 - **Roles** — Organization Admin, Talent Acquisition (TA), Interviewer, Employee.
-- **Employees** — the Organization Admin adds employees to their organization, assigns roles, edits details, and deactivates/reactivates accounts.
-- **Job requests** — the Organization Admin raises (and can edit) a job request using the Job Requisition Form minimum fields: 13 required fields plus optional salary range and benefits. Talent Acquisition can view every request in the organization.
-- **Job descriptions** — Talent Acquisition opens a job request and creates its job description either manually or with an AI agent (LangGraph + Groq) that drafts it from every input on the request, reviews its own draft for accuracy and revises it. The draft is editable before saving. Set `GROQ_API_KEY` in `backend/.env` (see `.env.example`).
-- Multi-tenant: every API call is scoped to the caller's organization.
+- **Employees** — the Organization Admin adds employees, assigns roles, edits details and deactivates or reactivates
+  accounts. New employees get a one-time temporary password.
+- **Job requests** — the Organization Admin raises and edits job requests using the Job Requisition Form minimum fields
+  (13 required fields plus an optional salary range and benefits). Talent Acquisition can view every request.
+- **Job descriptions** — TA opens a request and creates its job description manually, or with an AI agent
+  (LangGraph + Groq) that drafts it from every input on the request, reviews its own draft for accuracy and revises
+  it. Drafts are editable before saving.
+- **Dashboards** — bento-style dashboards for the Organization Admin and TA; every card opens a modal with the data
+  and actions behind it.
+- **Multi-tenant** — every API call is scoped to the caller's organization.
 
-## Run the backend (http://localhost:8000)
+## Repository layout
+
+```
+.
+├── app/                    Next.js routes (App Router)
+│   ├── (auth)/             login, register
+│   └── (app)/              authenticated area: dashboard, job-requests, employees, roles, settings
+├── components/
+│   ├── ui/                 design-system primitives (Button, Modal, form fields, badges, …)
+│   ├── bento/              bento grid and tiles used by the dashboards
+│   ├── employees/          employee add/edit modals
+│   ├── jobs/               job request modal and job description editor
+│   └── layout/             logo and shell pieces
+├── lib/                    API client, auth context, shared types, formatting and label helpers (+ unit tests)
+├── backend/
+│   ├── config/             Django settings, URLs, API error handler
+│   └── apps/
+│       ├── accounts/       users, registration, login, password change
+│       ├── organizations/  organizations, memberships, roles, employees
+│       └── hiring/         job requests, job descriptions, AI agent (jd_agent.py)
+├── docs/                   architecture notes
+└── .github/                CI workflow, pull request template
+```
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 (see `.nvmrc`) and npm
+- Python 3.12
+
+### Backend — http://localhost:8000
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python manage.py makemigrations accounts organizations
+pip install -r requirements-dev.txt
+copy .env.example .env      # then edit as needed
 python manage.py migrate
 python manage.py runserver
 ```
 
-SQLite is used by default. To use PostgreSQL, set the `DB_*` variables (see `backend/.env.example`).
+SQLite is used by default. To use PostgreSQL, set the `DB_*` variables.
 
-## Run the frontend (http://localhost:3000)
+### Frontend — http://localhost:3000
 
 ```powershell
 npm install
 npm run dev
 ```
 
-The API URL defaults to `http://localhost:8000/api`; override it with `NEXT_PUBLIC_API_URL`.
+## Configuration
+
+Backend variables live in `backend/.env` (loaded automatically; real environment variables win). Copy
+`backend/.env.example` as a starting point.
+
+| Variable                                                            | Default                   | Purpose                                                  |
+| ------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------- |
+| `DJANGO_SECRET_KEY`                                                 | insecure dev key          | **Required when `DJANGO_DEBUG` is off**                  |
+| `DJANGO_DEBUG`                                                      | `1`                       | Set to `0` in production                                 |
+| `DJANGO_ALLOWED_HOSTS`                                              | `localhost,127.0.0.1`     | Comma-separated hosts                                    |
+| `CORS_ALLOWED_ORIGINS`                                              | local frontend origins    | Comma-separated origins                                  |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`           | unset (SQLite)            | Set `DB_NAME` to switch to PostgreSQL                    |
+| `GROQ_API_KEY`                                                      | unset                     | Enables AI job-description generation                    |
+| `GROQ_MODEL`                                                        | `llama-3.3-70b-versatile` | Groq model used by the agent                             |
+| `LOG_LEVEL`                                                         | `INFO`                    | Root log level                                           |
+| `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`, `DJANGO_BEHIND_PROXY` | off / `0` / off           | Production HTTPS hardening (only applied when not DEBUG) |
+
+Frontend: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`); see `.env.example`.
+
+## Development
+
+| Task             | Command                                                           |
+| ---------------- | ----------------------------------------------------------------- |
+| Lint             | `npm run lint` · `cd backend && ruff check .`                     |
+| Format           | `npm run format` · `cd backend && ruff format .`                  |
+| Type-check       | `npm run typecheck`                                               |
+| Frontend tests   | `npm test` (watch mode: `npm run test:watch`)                     |
+| Backend tests    | `cd backend && python manage.py test`                             |
+| Production build | `npm run build`                                                   |
+| Migrations check | `cd backend && python manage.py makemigrations --check --dry-run` |
+
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together.
 
 ## API
 
-| Method | Path | Who |
-| --- | --- | --- |
-| POST | `/api/auth/register-organization/` | Public |
-| POST | `/api/auth/login/`, `/api/auth/refresh/` | Public |
-| GET | `/api/auth/me/` | Any member |
-| POST | `/api/auth/change-password/` | Any member |
-| GET, PATCH | `/api/organization/` | Org Admin only |
-| GET | `/api/roles/` | Org Admin only |
-| GET | `/api/employees/` (`?q=&role=&status=`) | Org Admin only |
-| POST | `/api/job-requests/` | Org Admin |
-| PATCH, PUT | `/api/job-requests/<id>/` | Org Admin |
-| GET | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA |
-| GET | `/api/job-requests/<id>/job-description/` | Org Admin, TA |
-| PUT | `/api/job-requests/<id>/job-description/` (create or replace) | TA |
-| POST | `/api/job-requests/<id>/job-description/generate/` (AI draft, not saved) | TA |
-| POST, PATCH, DELETE | `/api/employees/` , `/api/employees/<id>/` | Org Admin (DELETE deactivates) |
+| Method              | Path                                                                      | Who                            |
+| ------------------- | ------------------------------------------------------------------------- | ------------------------------ |
+| POST                | `/api/auth/register-organization/`                                        | Public                         |
+| POST                | `/api/auth/login/`, `/api/auth/refresh/`                                  | Public                         |
+| GET                 | `/api/auth/me/`                                                           | Any member                     |
+| POST                | `/api/auth/change-password/`                                              | Any member                     |
+| GET, PATCH          | `/api/organization/`                                                      | Org Admin only                 |
+| GET                 | `/api/roles/`                                                             | Org Admin only                 |
+| GET                 | `/api/employees/` (`?q=&role=&status=`)                                   | Org Admin only                 |
+| POST, PATCH, DELETE | `/api/employees/`, `/api/employees/<id>/`                                 | Org Admin (DELETE deactivates) |
+| POST                | `/api/job-requests/`                                                      | Org Admin                      |
+| PATCH, PUT          | `/api/job-requests/<id>/`                                                 | Org Admin                      |
+| GET                 | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA                  |
+| GET                 | `/api/job-requests/<id>/job-description/`                                 | Org Admin, TA                  |
+| PUT                 | `/api/job-requests/<id>/job-description/` (create or replace)             | TA                             |
+| POST                | `/api/job-requests/<id>/job-description/generate/` (AI draft, not saved)  | TA                             |
 
-Rules: an admin cannot change their own role or deactivate themselves, so an organization always keeps an admin. New employees receive a one-time temporary password that the admin shares with them.
+Errors are always returned as `{"detail": "...", "errors": {"field": ["..."]}}`.
+
+Rules: an admin cannot change their own role or deactivate themselves, so an organization always keeps an admin.

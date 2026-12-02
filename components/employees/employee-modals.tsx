@@ -66,8 +66,21 @@ export function AddEmployeeModal({
     <Modal open title="Add employee" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <TextField label="Full name" required value={form.full_name} onChange={set("full_name")} error={fieldErrors.full_name?.[0]} />
-        <TextField label="Work email" type="email" required value={form.email} onChange={set("email")} error={fieldErrors.email?.[0]} />
+        <TextField
+          label="Full name"
+          required
+          value={form.full_name}
+          onChange={set("full_name")}
+          error={fieldErrors.full_name?.[0]}
+        />
+        <TextField
+          label="Work email"
+          type="email"
+          required
+          value={form.email}
+          onChange={set("email")}
+          error={fieldErrors.email?.[0]}
+        />
         <RoleSelect value={form.role} onChange={(role) => setForm((f) => ({ ...f, role }))} />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Job title" value={form.job_title} onChange={set("job_title")} />
@@ -124,12 +137,25 @@ export function EditEmployeeModal({
     <Modal open title="Edit employee" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <TextField label="Full name" required value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} />
+        <TextField
+          label="Full name"
+          required
+          value={form.full_name}
+          onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
+        />
         <RoleSelect value={form.role} disabled={isSelf} onChange={(role) => setForm((f) => ({ ...f, role }))} />
         {isSelf && <p className="-mt-2 text-xs text-muted">You cannot change your own role.</p>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Job title" value={form.job_title} onChange={(e) => setForm((f) => ({ ...f, job_title: e.target.value }))} />
-          <TextField label="Department" value={form.department} onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))} />
+          <TextField
+            label="Job title"
+            value={form.job_title}
+            onChange={(e) => setForm((f) => ({ ...f, job_title: e.target.value }))}
+          />
+          <TextField
+            label="Department"
+            value={form.department}
+            onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
+          />
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>
@@ -145,14 +171,20 @@ export function EditEmployeeModal({
 }
 
 /** One-time sign-in details shown after an employee is added. */
-export function CredentialsModal({ credentials, onClose }: { credentials: { email: string; password: string } | null; onClose: () => void }) {
+export function CredentialsModal({
+  credentials,
+  onClose,
+}: {
+  credentials: { email: string; password: string } | null;
+  onClose: () => void;
+}) {
   return (
     <Modal open={!!credentials} title="Employee added" onClose={onClose}>
       {credentials && (
         <div className="space-y-4">
           <p className="text-sm text-muted">
-            Share these sign-in details with the employee. The temporary password is shown only once; they can
-            change it from Settings after signing in.
+            Share these sign-in details with the employee. The temporary password is shown only once; they can change it
+            from Settings after signing in.
           </p>
           <dl className="space-y-3 rounded-lg bg-surface-muted p-4 text-sm">
             <div>
@@ -165,7 +197,10 @@ export function CredentialsModal({ credentials, onClose }: { credentials: { emai
             </div>
           </dl>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => navigator.clipboard?.writeText(credentials.password).catch(() => {})}>
+            <Button
+              variant="secondary"
+              onClick={() => navigator.clipboard?.writeText(credentials.password).catch(() => {})}
+            >
               Copy password
             </Button>
             <Button onClick={onClose}>Done</Button>

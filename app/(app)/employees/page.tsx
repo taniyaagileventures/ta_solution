@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AddEmployeeModal, CredentialsModal, EditEmployeeModal } from "@/components/employee-modals";
+import { AddEmployeeModal, CredentialsModal, EditEmployeeModal } from "@/components/employees/employee-modals";
 import { ROLE_KEYS, ROLE_LABELS } from "@/lib/types";
 import type { Employee } from "@/lib/types";
 
@@ -78,9 +78,7 @@ export default function EmployeesPage() {
       <PageHeader
         title="Employees"
         description={
-          isAdmin
-            ? "Add employees to your organization and manage their roles."
-            : "People in your organization."
+          isAdmin ? "Add employees to your organization and manage their roles." : "People in your organization."
         }
         action={isAdmin && <Button onClick={() => setAdding(true)}>Add employee</Button>}
       />

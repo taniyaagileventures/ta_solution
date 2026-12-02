@@ -44,7 +44,9 @@
 }
 
 body {
-  background: radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--brand) 14%, transparent), transparent), var(--background);
+  background:
+    radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--brand) 14%, transparent), transparent),
+    var(--background);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;

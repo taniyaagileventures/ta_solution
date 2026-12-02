@@ -15,7 +15,10 @@ export default function RolesPage() {
 
   useEffect(() => {
     if (!signedIn || !isAdmin) return;
-    api.get<RoleInfo[]>("/roles/").then(setRoles).catch(() => setRoles([]));
+    api
+      .get<RoleInfo[]>("/roles/")
+      .then(setRoles)
+      .catch(() => setRoles([]));
   }, [signedIn, isAdmin]);
 
   if (!user) return null;
@@ -30,10 +33,7 @@ export default function RolesPage() {
 
   return (
     <>
-      <PageHeader
-        title="Roles"
-        description="What each role is responsible for, and how many people hold it."
-      />
+      <PageHeader title="Roles" description="What each role is responsible for, and how many people hold it." />
       {!roles ? (
         <Spinner />
       ) : (

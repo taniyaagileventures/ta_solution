@@ -55,7 +55,12 @@ export default function RegisterPage() {
           onChange={set("organization_name")}
           error={err("organization_name")}
         />
-        <TextField label="Industry (optional)" value={form.industry} onChange={set("industry")} error={err("industry")} />
+        <TextField
+          label="Industry (optional)"
+          value={form.industry}
+          onChange={set("industry")}
+          error={err("industry")}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Your full name"

@@ -48,8 +48,14 @@ class EmployeeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Membership
         fields = [
-            "id", "full_name", "email", "role", "job_title",
-            "department", "is_active", "joined_at",
+            "id",
+            "full_name",
+            "email",
+            "role",
+            "job_title",
+            "department",
+            "is_active",
+            "joined_at",
         ]
 
 

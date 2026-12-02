@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Bento, DistributionBar, ICONS, StatTile, Tile, TileTitle, timeAgo } from "@/components/bento";
+import { Bento, DistributionBar, ICONS, StatTile, Tile, TileTitle } from "@/components/bento";
+import { timeAgo } from "@/lib/format";
 import { Avatar, RoleBadge, Spinner } from "@/components/ui";
 import { useState } from "react";
 import { EmployeesModal, RequestsModal, type EmployeeFilter } from "./modals";
@@ -50,7 +51,10 @@ export function AdminDashboard({
       {/* Hero */}
       <Tile tone="brand" className="flex flex-col justify-between col-span-2 lg:col-span-6 lg:row-span-2">
         <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/15" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-24 right-10 size-56 rounded-full bg-white/10" aria-hidden />
+        <div
+          className="pointer-events-none absolute -bottom-24 right-10 size-56 rounded-full bg-white/10"
+          aria-hidden
+        />
         <div className="relative">
           <p className="text-sm opacity-80">{user.organization.name}</p>
           <h2 className="mt-1 text-3xl font-semibold tracking-tight">Hello, {user.full_name.split(" ")[0]}</h2>
@@ -75,16 +79,58 @@ export function AdminDashboard({
         </div>
       </Tile>
 
-      <StatTile label="Active employees" value={active.length} hint="Can sign in" icon={ICONS.users} className="lg:col-span-3" onClick={() => setModal({ kind: "employees", title: "Active employees", filter: { status: "active" } })} />
-      <StatTile label="Inactive" value={inactive} hint="Deactivated accounts" icon={ICONS.users} className="lg:col-span-3" onClick={() => setModal({ kind: "employees", title: "Inactive employees", filter: { status: "inactive" } })} />
-      <StatTile label="Job requests" value={requests.length} hint="Visible to TA" icon={ICONS.briefcase} className="lg:col-span-3" onClick={() => setModal({ kind: "requests", title: "All job requests" })} />
-      <StatTile label="Total openings" value={openings} hint="Across all requests" icon={ICONS.seat} className="lg:col-span-3" onClick={() => setModal({ kind: "requests", title: "Openings by request", subtitle: `${openings} ${openings === 1 ? "position" : "positions"} to fill across ${requests.length} ${requests.length === 1 ? "request" : "requests"}.`, sort: "openings" })} />
+      <StatTile
+        label="Active employees"
+        value={active.length}
+        hint="Can sign in"
+        icon={ICONS.users}
+        className="lg:col-span-3"
+        onClick={() => setModal({ kind: "employees", title: "Active employees", filter: { status: "active" } })}
+      />
+      <StatTile
+        label="Inactive"
+        value={inactive}
+        hint="Deactivated accounts"
+        icon={ICONS.users}
+        className="lg:col-span-3"
+        onClick={() => setModal({ kind: "employees", title: "Inactive employees", filter: { status: "inactive" } })}
+      />
+      <StatTile
+        label="Job requests"
+        value={requests.length}
+        hint="Visible to TA"
+        icon={ICONS.briefcase}
+        className="lg:col-span-3"
+        onClick={() => setModal({ kind: "requests", title: "All job requests" })}
+      />
+      <StatTile
+        label="Total openings"
+        value={openings}
+        hint="Across all requests"
+        icon={ICONS.seat}
+        className="lg:col-span-3"
+        onClick={() =>
+          setModal({
+            kind: "requests",
+            title: "Openings by request",
+            subtitle: `${openings} ${openings === 1 ? "position" : "positions"} to fill across ${requests.length} ${requests.length === 1 ? "request" : "requests"}.`,
+            sort: "openings",
+          })
+        }
+      />
 
       {/* Role distribution */}
-      <Tile className="col-span-2 lg:col-span-5 lg:row-span-2" onClick={() => setModal({ kind: "employees", title: "Employees by role" })} hint="Employees by role: open details">
+      <Tile
+        className="col-span-2 lg:col-span-5 lg:row-span-2"
+        onClick={() => setModal({ kind: "employees", title: "Employees by role" })}
+        hint="Employees by role: open details"
+      >
         <TileTitle
           action={
-            <Link href="/roles" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+            <Link
+              href="/roles"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+            >
               Roles {ICONS.arrow}
             </Link>
           }
@@ -97,10 +143,17 @@ export function AdminDashboard({
       </Tile>
 
       {/* Recent job requests */}
-      <Tile className="col-span-2 lg:col-span-7 lg:row-span-2" onClick={() => setModal({ kind: "requests", title: "Job requests" })} hint="Job requests: open details">
+      <Tile
+        className="col-span-2 lg:col-span-7 lg:row-span-2"
+        onClick={() => setModal({ kind: "requests", title: "Job requests" })}
+        hint="Job requests: open details"
+      >
         <TileTitle
           action={
-            <Link href="/job-requests" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+            <Link
+              href="/job-requests"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+            >
               View all {ICONS.arrow}
             </Link>
           }
@@ -118,8 +171,13 @@ export function AdminDashboard({
           <ul className="-mx-2 divide-y divide-border">
             {requests.slice(0, 4).map((r) => (
               <li key={r.id}>
-                <button onClick={() => setModal({ kind: "requests", title: "Job request", id: r.id })} className="flex w-full items-center gap-4 rounded-xl px-2 py-3 text-left transition hover:bg-surface-muted">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">{ICONS.briefcase}</span>
+                <button
+                  onClick={() => setModal({ kind: "requests", title: "Job request", id: r.id })}
+                  className="flex w-full items-center gap-4 rounded-xl px-2 py-3 text-left transition hover:bg-surface-muted"
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
+                    {ICONS.briefcase}
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
                       {r.job_title} <span className="ml-1 text-xs font-normal text-muted">{r.reference}</span>
@@ -142,10 +200,17 @@ export function AdminDashboard({
       </Tile>
 
       {/* Newest team members */}
-      <Tile className="col-span-2 lg:col-span-6" onClick={() => setModal({ kind: "employees", title: "Newest team members", sortNewest: true })} hint="Newest team members: open details">
+      <Tile
+        className="col-span-2 lg:col-span-6"
+        onClick={() => setModal({ kind: "employees", title: "Newest team members", sortNewest: true })}
+        hint="Newest team members: open details"
+      >
         <TileTitle
           action={
-            <Link href="/employees" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+            <Link
+              href="/employees"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+            >
               All employees {ICONS.arrow}
             </Link>
           }
@@ -158,7 +223,9 @@ export function AdminDashboard({
               <Avatar name={e.full_name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{e.full_name}</p>
-                <p className="truncate text-xs text-muted">{[e.job_title, e.department].filter(Boolean).join(" · ") || e.email}</p>
+                <p className="truncate text-xs text-muted">
+                  {[e.job_title, e.department].filter(Boolean).join(" · ") || e.email}
+                </p>
               </div>
               <RoleBadge role={e.role} />
             </li>
@@ -171,7 +238,8 @@ export function AdminDashboard({
         <TileTitle>Quick actions</TileTitle>
         <div className="grid gap-3 sm:grid-cols-2">
           <button onClick={() => setModal({ kind: "employees", title: "Manage employees" })} className={linkBtn}>
-            Add or manage employees <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
+            Add or manage employees{" "}
+            <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
           </button>
           <Link href="/job-requests/new" className={linkBtn}>
             Raise a job request <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
@@ -180,7 +248,8 @@ export function AdminDashboard({
             View roles <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
           </Link>
           <Link href="/settings" className={linkBtn}>
-            Organization settings <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
+            Organization settings{" "}
+            <span className="text-brand transition group-hover:translate-x-0.5">{ICONS.arrow}</span>
           </Link>
         </div>
       </Tile>
@@ -202,7 +271,13 @@ export function AdminDashboard({
           key={modal.title + (modal.id ?? "")}
           title={modal.title}
           subtitle={modal.subtitle}
-          requests={modal.id ? requests.filter((r) => r.id === modal.id) : modal.sort ? [...requests].sort((a, b) => b.openings - a.openings) : requests}
+          requests={
+            modal.id
+              ? requests.filter((r) => r.id === modal.id)
+              : modal.sort
+                ? [...requests].sort((a, b) => b.openings - a.openings)
+                : requests
+          }
           initialId={modal.id}
           onJdSaved={onJdSaved}
           onClose={close}

@@ -51,13 +51,31 @@ class AgentState(TypedDict):
 
 
 LABELS = {
-    "full_time": "Full-time", "part_time": "Part-time", "contract": "Contract", "internship": "Internship",
-    "onsite": "Onsite", "hybrid": "Hybrid", "remote": "Remote",
-    "fresher": "Fresher", "junior": "Junior", "mid": "Mid-level", "senior": "Senior", "lead": "Lead",
-    "12th": "12th pass", "diploma": "Diploma", "graduate": "Graduate", "post_graduate": "Post-graduate",
-    "phd": "PhD", "per_month": "per month", "per_year": "per year",
-    "health_insurance": "Health insurance", "pf": "Provident Fund (PF)", "bonus": "Bonus",
-    "paid_leave": "Paid leave", "gratuity": "Gratuity", "learning_budget": "Learning budget",
+    "full_time": "Full-time",
+    "part_time": "Part-time",
+    "contract": "Contract",
+    "internship": "Internship",
+    "onsite": "Onsite",
+    "hybrid": "Hybrid",
+    "remote": "Remote",
+    "fresher": "Fresher",
+    "junior": "Junior",
+    "mid": "Mid-level",
+    "senior": "Senior",
+    "lead": "Lead",
+    "12th": "12th pass",
+    "diploma": "Diploma",
+    "graduate": "Graduate",
+    "post_graduate": "Post-graduate",
+    "phd": "PhD",
+    "per_month": "per month",
+    "per_year": "per year",
+    "health_insurance": "Health insurance",
+    "pf": "Provident Fund (PF)",
+    "bonus": "Bonus",
+    "paid_leave": "Paid leave",
+    "gratuity": "Gratuity",
+    "learning_budget": "Learning budget",
 }
 
 
@@ -99,7 +117,8 @@ Rules:
 - Every technical and soft skill in the request must appear in `skills` and be reflected in the qualifications.
 - State the experience range (min-max years) and the minimum education in `required_qualifications`.
 - Expand the request's key responsibilities into polished bullet points; you may add closely related ones.
-- `compensation` must be an empty string unless a salary range is provided. `benefits` must be empty unless benefits are provided.
+- `compensation` must be an empty string unless a salary range is provided.
+- `benefits` must be empty unless benefits are provided.
 - Put the work mode, location and job type in `additional_info`, followed by a one-line equal-opportunity statement.
 - Use gender-neutral, inclusive language. No cliches ("rockstar", "ninja"). Keep bullets under 25 words."""
 
@@ -171,9 +190,8 @@ def review_draft(req: dict[str, Any], draft: dict[str, Any]) -> list[str]:
 
     quals = " ".join(draft.get("required_qualifications", []))
     if str(req["experience_min"]) not in quals:
-        issues.append(
-            f"Required qualifications must mention the experience range ({req['experience_min']}-{req['experience_max']} years)."
-        )
+        years = f"{req['experience_min']}-{req['experience_max']} years"
+        issues.append(f"Required qualifications must mention the experience range ({years}).")
 
     if req["salary"] is None and draft.get("compensation", "").strip():
         issues.append("No salary was provided, so `compensation` must be an empty string.")
@@ -232,7 +250,8 @@ def generate_job_description(job_request, llm=None) -> dict[str, Any]:
         detail = str(exc)
         if "organization_restricted" in detail or "restricted" in detail.lower():
             raise JDGenerationError(
-                "Your Groq account is restricted by Groq. Contact Groq support, or use an API key from another Groq account."
+                "Your Groq account is restricted by Groq. "
+                "Contact Groq support, or use an API key from another Groq account."
             ) from exc
         if "model_decommissioned" in detail or "model_not_found" in detail:
             raise JDGenerationError(

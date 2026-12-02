@@ -1,0 +1,63 @@
+# Architecture
+
+## Overview
+
+```
+Browser ── Next.js (App Router, client components) ──HTTP/JSON + JWT──► Django REST Framework ──► SQLite / PostgreSQL
+                                                                              │
+                                                                              └── Groq (LLM) via LangGraph agent
+```
+
+## Backend (`backend/`)
+
+| App             | Responsibility                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `accounts`      | Custom `User` (email login), organization registration, login/refresh, `me`, change password |
+| `organizations` | `Organization` (tenant), `Membership` (user ↔ org, role), roles catalog, employee management |
+| `hiring`        | `JobRequest`, `JobDescription`, the AI job-description agent                                 |
+
+### Multi-tenancy and authorization
+
+- A user belongs to exactly one organization through `Membership`. Every queryset that returns tenant data is filtered
+  by the caller's organization, so other tenants' records are simply not found (404).
+- Roles: `org_admin`, `ta`, `interviewer`, `employee`. Permission classes (`HasOrganization`, `IsOrgAdmin`,
+  `IsAdminOrTA`, `IsTA`) are chosen per view action.
+- Authentication is JWT (`djangorestframework-simplejwt`): short-lived access token, refresh token.
+- All errors are normalized to `{"detail": str, "errors": {field: [messages]}}` (`config/exceptions.py`); the frontend
+  depends on this shape.
+
+### AI job-description agent (`apps/hiring/jd_agent.py`)
+
+A LangGraph workflow around a Groq chat model:
+
+```
+START → draft → review ─┬─ problems and attempts left → draft (revise with the review feedback)
+                        └─ otherwise → END
+```
+
+- `draft` asks the LLM for a structured `JDDraft` (Pydantic) using every field of the job request.
+- `review` is deterministic code, not another LLM call: it checks that every skill and the experience range appear and
+  that no salary or benefits were invented.
+- At most `MAX_ATTEMPTS` passes run; unresolved issues are returned as `warnings` and shown to the TA.
+- The endpoint returns a **draft**; nothing is stored until the TA saves it (`PUT .../job-description/`).
+- Failures are mapped to user-safe messages (`JDGenerationError`); the underlying exception is logged server-side.
+- Tests use a fake LLM (`apps/hiring/tests/fakes.py`), so they need no network or API key.
+
+### Configuration
+
+Environment-driven (`config/settings.py`). With `DJANGO_DEBUG` off the app refuses to start without
+`DJANGO_SECRET_KEY` and enables secure cookies and optional HTTPS redirect/HSTS.
+
+## Frontend
+
+- **Routing**: `app/(auth)` (public) and `app/(app)` (requires a session; the layout redirects to `/login`).
+- **Session**: `lib/auth.tsx` (`AuthProvider`) keeps the user; `lib/api.ts` stores JWTs in `localStorage`, attaches them
+  to requests and refreshes the access token once on a 401.
+- **Pages fetch only after `user` is available**, and layouts always render their children, which keeps the static
+  shell compatible with `cacheComponents`.
+- **UI**: `components/ui` primitives; `components/bento` for dashboard tiles; feature components under
+  `components/jobs` and `components/employees`.
+- **Dashboards**: tiles are clickable; each opens a modal (`app/(app)/dashboard/_components/modals.tsx`) with the
+  underlying data and actions. Job request details and the job-description workflow live in
+  `components/jobs/job-request-modal.tsx`.
+- **Theme**: CSS variables in `app/globals.css`, exposed to Tailwind via `@theme inline`. The app is light-only.

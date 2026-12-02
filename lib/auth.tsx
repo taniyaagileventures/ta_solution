@@ -62,8 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       loading,
       reload,
-      login: async (email, password) =>
-        finish(await api.post<AuthResponse>("/auth/login/", { email, password })),
+      login: async (email, password) => finish(await api.post<AuthResponse>("/auth/login/", { email, password })),
       registerOrganization: async (input) =>
         finish(await api.post<AuthResponse>("/auth/register-organization/", input)),
       logout: () => {

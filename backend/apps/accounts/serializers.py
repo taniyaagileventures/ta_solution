@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -39,8 +40,8 @@ class RegisterOrganizationSerializer(serializers.Serializer):
         probe = User(email=attrs["email"], full_name=attrs["full_name"])
         try:
             validate_password(attrs["password"], probe)
-        except Exception as exc:  # DjangoValidationError
-            raise serializers.ValidationError({"password": list(getattr(exc, "messages", [str(exc)]))})
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": list(exc.messages)}) from None
         return attrs
 
     @transaction.atomic
@@ -68,6 +69,6 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate_new_password(self, value):
         try:
             validate_password(value, self.context["request"].user)
-        except Exception as exc:
-            raise serializers.ValidationError(list(getattr(exc, "messages", [str(exc)])))
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages)) from None
         return value

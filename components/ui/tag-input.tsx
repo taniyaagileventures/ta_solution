@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Field, controlClass, cx } from "@/components/ui";
+import { cx } from "@/lib/cx";
+import { Field, controlClass } from "./form";
 
 /** Type a value and press Enter (or comma) to add it as a tag. */
 export function TagInput({
@@ -24,7 +25,10 @@ export function TagInput({
   const [draft, setDraft] = useState("");
 
   function commit(raw: string) {
-    const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
+    const parts = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (!parts.length) return;
     onChange([...new Set([...value, ...parts])]);
     setDraft("");

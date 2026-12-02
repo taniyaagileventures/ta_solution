@@ -55,7 +55,9 @@ class JobRequestViewSet(
 
     def get_queryset(self):
         org = get_membership(self.request).organization
-        return JobRequest.objects.filter(organization=org).select_related("raised_by", "organization", "job_description")
+        return JobRequest.objects.filter(organization=org).select_related(
+            "raised_by", "organization", "job_description"
+        )
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
@@ -103,6 +105,6 @@ class JobRequestFormView(APIView):
             {
                 "required_fields": REQUIRED_FIELDS,
                 "optional_fields": OPTIONAL_FIELDS,
-                **{k: [{"value": v, "label": l} for v, l in opts] for k, opts in CHOICES.items()},
+                **{k: [{"value": value, "label": text} for value, text in opts] for k, opts in CHOICES.items()},
             }
         )
