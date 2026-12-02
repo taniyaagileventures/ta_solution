@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AddEmployeeModal, CredentialsModal, EditEmployeeModal } from "@/components/employee-modals";
-import { label } from "@/components/job-request-details";
-import { JobRequestModal } from "@/components/job-request-modal";
-import { timeAgo } from "@/components/bento";
+import { AddEmployeeModal, CredentialsModal, EditEmployeeModal } from "@/components/employees/employee-modals";
+import { label } from "@/lib/labels";
+import { JobRequestModal } from "@/components/jobs/job-request-modal";
+import { timeAgo } from "@/lib/format";
 import { Alert, Avatar, Button, Modal, RoleBadge, StatusBadge, controlClass } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { ROLE_KEYS, ROLE_LABELS } from "@/lib/types";
@@ -102,7 +102,12 @@ export function EmployeesModal({
             aria-label="Search employees"
             className={`${controlClass} sm:max-w-xs`}
           />
-          <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Filter by role" className={`${controlClass} sm:w-44`}>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            aria-label="Filter by role"
+            className={`${controlClass} sm:w-44`}
+          >
             <option value="">All roles</option>
             {ROLE_KEYS.map((r) => (
               <option key={r} value={r}>
@@ -110,7 +115,12 @@ export function EmployeesModal({
               </option>
             ))}
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className={`${controlClass} sm:w-36`}>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            aria-label="Filter by status"
+            className={`${controlClass} sm:w-36`}
+          >
             <option value="">Any status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>

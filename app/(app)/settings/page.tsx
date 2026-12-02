@@ -12,10 +12,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Settings"
-        description={isAdmin ? "Organization details and your account." : "Your account."}
-      />
+      <PageHeader title="Settings" description={isAdmin ? "Organization details and your account." : "Your account."} />
       <div className="space-y-6">
         {isAdmin && <OrganizationCard onSaved={reload} />}
         <PasswordCard />

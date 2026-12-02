@@ -83,7 +83,11 @@ export function StatTile({
     <Tile className={cx("flex flex-col justify-between", className)} onClick={onClick} hint={`${label}: open details`}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-muted">{label}</p>
-        {icon && <span className="grid size-9 place-items-center rounded-xl bg-[image:var(--hero)] text-white shadow-sm">{icon}</span>}
+        {icon && (
+          <span className="grid size-9 place-items-center rounded-xl bg-[image:var(--hero)] text-white shadow-sm">
+            {icon}
+          </span>
+        )}
       </div>
       <div className="mt-4">
         <p className="text-4xl font-semibold tracking-tight">{value}</p>
@@ -145,7 +149,10 @@ export function BarList({ items }: { items: { label: string; value: number }[] }
             <span className="font-medium tabular-nums">{i.value}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
-            <div className="h-full rounded-full bg-[image:var(--hero)]" style={{ width: `${(i.value / max) * 100}%` }} />
+            <div
+              className="h-full rounded-full bg-[image:var(--hero)]"
+              style={{ width: `${(i.value / max) * 100}%` }}
+            />
           </div>
         </li>
       ))}
@@ -166,28 +173,78 @@ export function timeAgo(iso: string): string {
 
 export const ICONS = {
   briefcase: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <rect x="3" y="7" width="18" height="13" rx="2" />
       <path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18" />
     </svg>
   ),
   users: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 10a4 4 0 100-8 4 4 0 000 8M21 20v-2a4 4 0 00-3-3.9M16 2.1a4 4 0 010 7.8" />
     </svg>
   ),
   seat: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M12 5v14M5 12h14" />
     </svg>
   ),
   spark: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />
     </svg>
   ),
   arrow: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   ),

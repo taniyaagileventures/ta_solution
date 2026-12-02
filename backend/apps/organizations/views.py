@@ -92,9 +92,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         membership = self.get_object()
-        serializer = EmployeeUpdateSerializer(
-            membership, data=request.data, partial=True, context={"request": request}
-        )
+        serializer = EmployeeUpdateSerializer(membership, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         membership = serializer.save()
         return Response(EmployeeSerializer(membership).data)

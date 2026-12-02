@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/layout/logo";
 import { Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 
@@ -21,9 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-white/10" aria-hidden />
         <Logo inverted />
         <div className="relative max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight">
-            One workspace for your organization and its people.
-          </h2>
+          <h2 className="text-3xl font-semibold leading-tight">One workspace for your organization and its people.</h2>
           <p className="mt-4 text-base opacity-85">
             Set up your organization, add employees and give each of them the right role.
           </p>

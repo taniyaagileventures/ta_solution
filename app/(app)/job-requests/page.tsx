@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { Alert, Card, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { label } from "@/components/job-request-details";
-import { JobRequestModal } from "@/components/job-request-modal";
+import { label } from "@/lib/labels";
+import { JobRequestModal } from "@/components/jobs/job-request-modal";
 import type { JobRequest } from "@/lib/types";
 
 export default function JobRequestsPage() {

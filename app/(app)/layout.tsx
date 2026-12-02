@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/layout/logo";
 import { Avatar, Spinner, cx } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/types";
@@ -29,18 +29,14 @@ const NAV: { href: string; label: string; icon: string; roles?: RoleKey[] }[] = 
     roles: ["org_admin"],
     icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
   },
-  { href: "/settings", label: "Settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: "M12 15a3 3 0 100-6 3 3 0 000 6M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
+  },
 ];
 
-function NavItems({
-  role,
-  pathname,
-  onNavigate,
-}: {
-  role: RoleKey;
-  pathname: string | null;
-  onNavigate: () => void;
-}) {
+function NavItems({ role, pathname, onNavigate }: { role: RoleKey; pathname: string | null; onNavigate: () => void }) {
   return (
     <>
       {NAV.filter((item) => !item.roles || item.roles.includes(role)).map((item) => {
@@ -53,10 +49,22 @@ function NavItems({
             onClick={onNavigate}
             className={cx(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-              active ? "bg-brand-soft text-brand ring-1 ring-brand/15" : "text-muted hover:bg-surface-muted hover:text-foreground",
+              active
+                ? "bg-brand-soft text-brand ring-1 ring-brand/15"
+                : "text-muted hover:bg-surface-muted hover:text-foreground",
             )}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
               <path d={item.icon} />
             </svg>
             {item.label}
@@ -128,7 +136,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="sticky top-0 hidden h-screen border-r border-border bg-[var(--sidebar)] shadow-[var(--shadow)] lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-screen border-r border-border bg-[var(--sidebar)] shadow-[var(--shadow)] lg:block">
+        {sidebar}
+      </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-[var(--sidebar)] px-4 py-3 lg:hidden">
         <Logo />

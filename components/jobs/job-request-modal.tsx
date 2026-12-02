@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { fmtDate, label } from "@/components/job-request-details";
-import { TagInput } from "@/components/tag-input";
-import { Alert, Button, Modal, TextAreaField, TextField, cx } from "@/components/ui";
+import { fmtDate } from "@/lib/format";
+import { label } from "@/lib/labels";
+import { Alert, Button, Modal, TagInput, TextAreaField, TextField, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { JobDescription, JobRequest } from "@/lib/types";
@@ -291,7 +291,13 @@ function JdEditor({
       )}
       {error && <Alert>{error}</Alert>}
       <TextField label="Title" required value={form.title} onChange={set("title")} error={err("title")} />
-      <TextAreaField label="Overview" required value={form.overview} onChange={set("overview")} error={err("overview")} />
+      <TextAreaField
+        label="Overview"
+        required
+        value={form.overview}
+        onChange={set("overview")}
+        error={err("overview")}
+      />
       <TextAreaField
         label="Responsibilities"
         required
@@ -326,7 +332,12 @@ function JdEditor({
         placeholder="Type a skill and press Enter"
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Compensation" value={form.compensation} onChange={set("compensation")} error={err("compensation")} />
+        <TextField
+          label="Compensation"
+          value={form.compensation}
+          onChange={set("compensation")}
+          error={err("compensation")}
+        />
         <TextAreaField
           label="Benefits"
           rows={3}
@@ -525,23 +536,23 @@ export function JobRequestModal({
       )}
 
       {(onBack || isAdmin) && (
-      <div className="mt-6 flex justify-between gap-2 border-t border-border pt-4">
-        {onBack ? (
-          <Button variant="secondary" onClick={onBack}>
-            ← Back to list
-          </Button>
-        ) : (
-          <span />
-        )}
-        {isAdmin && (
-          <Link
-            href={`/job-requests/${request.id}/edit`}
-            className="inline-flex h-10 items-center rounded-lg bg-[image:var(--hero)] px-4 text-sm font-medium text-white hover:brightness-110"
-          >
-            Edit request
-          </Link>
-        )}
-      </div>
+        <div className="mt-6 flex justify-between gap-2 border-t border-border pt-4">
+          {onBack ? (
+            <Button variant="secondary" onClick={onBack}>
+              ← Back to list
+            </Button>
+          ) : (
+            <span />
+          )}
+          {isAdmin && (
+            <Link
+              href={`/job-requests/${request.id}/edit`}
+              className="inline-flex h-10 items-center rounded-lg bg-[image:var(--hero)] px-4 text-sm font-medium text-white hover:brightness-110"
+            >
+              Edit request
+            </Link>
+          )}
+        </div>
       )}
     </Modal>
   );

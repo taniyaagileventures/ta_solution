@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { TagInput } from "@/components/tag-input";
-import { Alert, Button, Card, SelectField, TextAreaField, TextField } from "@/components/ui";
+import { Alert, Button, Card, SelectField, TagInput, TextAreaField, TextField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { Employee, JobRequest, JobRequestForm, Option } from "@/lib/types";
 
@@ -109,13 +108,7 @@ const selectOptions = (list?: Option[]) => [
   )),
 ];
 
-export function JobRequestEditor({
-  mode,
-  initialRequest,
-}: {
-  mode: "create" | "edit";
-  initialRequest?: JobRequest;
-}) {
+export function JobRequestEditor({ mode, initialRequest }: { mode: "create" | "edit"; initialRequest?: JobRequest }) {
   const router = useRouter();
   const [opts, setOpts] = useState<JobRequestForm | null>(null);
   const [departments, setDepartments] = useState<string[]>([]);
@@ -125,7 +118,10 @@ export function JobRequestEditor({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api.get<JobRequestForm>("/job-request-form/").then(setOpts).catch(() => setError("Could not load the form."));
+    api
+      .get<JobRequestForm>("/job-request-form/")
+      .then(setOpts)
+      .catch(() => setError("Could not load the form."));
     // Suggest the organization's existing departments.
     api
       .get<Employee[]>("/employees/")
@@ -134,8 +130,7 @@ export function JobRequestEditor({
   }, []);
 
   const set =
-    (k: keyof FormState) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
   const err = (k: string) => errors[k]?.[0];
 
@@ -192,7 +187,13 @@ export function JobRequestEditor({
       {error && <Alert>{error}</Alert>}
 
       <Section n={1} title="Position">
-        <TextField label="Job title" required value={form.job_title} onChange={set("job_title")} error={err("job_title")} />
+        <TextField
+          label="Job title"
+          required
+          value={form.job_title}
+          onChange={set("job_title")}
+          error={err("job_title")}
+        />
         <TextField
           label="Department"
           required
@@ -210,7 +211,13 @@ export function JobRequestEditor({
         <SelectField label="Job type" required value={form.job_type} onChange={set("job_type")} error={err("job_type")}>
           {selectOptions(opts?.job_types)}
         </SelectField>
-        <SelectField label="Work mode" required value={form.work_mode} onChange={set("work_mode")} error={err("work_mode")}>
+        <SelectField
+          label="Work mode"
+          required
+          value={form.work_mode}
+          onChange={set("work_mode")}
+          error={err("work_mode")}
+        >
           {selectOptions(opts?.work_modes)}
         </SelectField>
         <TextField label="Location" required value={form.location} onChange={set("location")} error={err("location")} />
@@ -313,16 +320,41 @@ export function JobRequestEditor({
       </Section>
 
       <Section n={5} title="Salary & benefits (optional)">
-        <TextField label="Salary — minimum" type="number" min={0} value={form.salary_min} onChange={set("salary_min")} error={err("salary_min")} />
-        <TextField label="Salary — maximum" type="number" min={0} value={form.salary_max} onChange={set("salary_max")} error={err("salary_max")} />
-        <SelectField label="Paid" value={form.salary_period} onChange={set("salary_period")} error={err("salary_period")}>
+        <TextField
+          label="Salary — minimum"
+          type="number"
+          min={0}
+          value={form.salary_min}
+          onChange={set("salary_min")}
+          error={err("salary_min")}
+        />
+        <TextField
+          label="Salary — maximum"
+          type="number"
+          min={0}
+          value={form.salary_max}
+          onChange={set("salary_max")}
+          error={err("salary_max")}
+        />
+        <SelectField
+          label="Paid"
+          value={form.salary_period}
+          onChange={set("salary_period")}
+          error={err("salary_period")}
+        >
           {(opts?.salary_periods ?? []).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
         </SelectField>
-        <TextField label="Currency" maxLength={3} value={form.currency} onChange={set("currency")} error={err("currency")} />
+        <TextField
+          label="Currency"
+          maxLength={3}
+          value={form.currency}
+          onChange={set("currency")}
+          error={err("currency")}
+        />
 
         <fieldset className={span2}>
           <legend className="text-sm font-medium">Benefits</legend>

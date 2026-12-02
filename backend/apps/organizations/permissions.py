@@ -24,6 +24,4 @@ class IsOrgAdmin(HasOrganization):
     message = "Only organization admins can do this."
 
     def has_permission(self, request, view):
-        return super().has_permission(request, view) and (
-            get_membership(request).role == Role.ORG_ADMIN
-        )
+        return super().has_permission(request, view) and (get_membership(request).role == Role.ORG_ADMIN)

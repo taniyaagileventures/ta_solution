@@ -15,9 +15,20 @@ from .models import (
 
 # Fields 1-13 of the Job Requisition Form are required.
 REQUIRED_FIELDS = [
-    "job_title", "department", "job_type", "work_mode", "location", "openings",
-    "experience_level", "experience_min", "experience_max", "minimum_education",
-    "skills_technical", "skills_soft", "job_summary", "key_responsibilities",
+    "job_title",
+    "department",
+    "job_type",
+    "work_mode",
+    "location",
+    "openings",
+    "experience_level",
+    "experience_min",
+    "experience_max",
+    "minimum_education",
+    "skills_technical",
+    "skills_soft",
+    "job_summary",
+    "key_responsibilities",
 ]
 # Fields 14-15 (salary and benefits) are optional.
 OPTIONAL_FIELDS = ["salary_min", "salary_max", "salary_period", "currency", "benefits", "benefits_other"]
@@ -37,15 +48,9 @@ class JobRequestSerializer(serializers.ModelSerializer):
     skills_technical = serializers.ListField(
         child=serializers.CharField(max_length=60), allow_empty=False, max_length=40
     )
-    skills_soft = serializers.ListField(
-        child=serializers.CharField(max_length=60), allow_empty=False, max_length=40
-    )
-    salary_min = serializers.DecimalField(
-        max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
-    )
-    salary_max = serializers.DecimalField(
-        max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
-    )
+    skills_soft = serializers.ListField(child=serializers.CharField(max_length=60), allow_empty=False, max_length=40)
+    salary_min = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True)
+    salary_max = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True)
     currency = serializers.RegexField(
         r"^[A-Za-z]{3}$", required=False, error_messages={"invalid": "Use a 3-letter currency code."}
     )
@@ -58,7 +63,13 @@ class JobRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = JobRequest
         fields = [
-            "id", "reference", "raised_by_name", "created_at", *REQUIRED_FIELDS, *OPTIONAL_FIELDS, "job_description",
+            "id",
+            "reference",
+            "raised_by_name",
+            "created_at",
+            *REQUIRED_FIELDS,
+            *OPTIONAL_FIELDS,
+            "job_description",
         ]
         extra_kwargs = {f: {"required": True} for f in REQUIRED_FIELDS}
 
@@ -72,13 +83,26 @@ class JobRequestSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"{label} is required.")
         return value
 
-    def validate_job_title(self, v): return self._text(v, "Job title")
-    def validate_department(self, v): return self._text(v, "Department")
-    def validate_location(self, v): return self._text(v, "Location")
-    def validate_job_summary(self, v): return self._text(v, "Job summary")
-    def validate_key_responsibilities(self, v): return self._text(v, "Key responsibilities")
-    def validate_currency(self, v): return v.upper()
-    def validate_benefits_other(self, v): return v.strip()
+    def validate_job_title(self, v):
+        return self._text(v, "Job title")
+
+    def validate_department(self, v):
+        return self._text(v, "Department")
+
+    def validate_location(self, v):
+        return self._text(v, "Location")
+
+    def validate_job_summary(self, v):
+        return self._text(v, "Job summary")
+
+    def validate_key_responsibilities(self, v):
+        return self._text(v, "Key responsibilities")
+
+    def validate_currency(self, v):
+        return v.upper()
+
+    def validate_benefits_other(self, v):
+        return v.strip()
 
     def validate_skills_technical(self, skills):
         cleaned = _clean_list(skills)
@@ -99,11 +123,11 @@ class JobRequestSerializer(serializers.ModelSerializer):
         def current(name):
             return attrs[name] if name in attrs else getattr(self.instance, name, None)
 
-        if current("experience_min") is not None and current("experience_max") is not None:
-            if current("experience_max") < current("experience_min"):
-                raise serializers.ValidationError(
-                    {"experience_max": "Maximum experience cannot be lower than the minimum."}
-                )
+        exp_min, exp_max = current("experience_min"), current("experience_max")
+        if exp_min is not None and exp_max is not None and exp_max < exp_min:
+            raise serializers.ValidationError(
+                {"experience_max": "Maximum experience cannot be lower than the minimum."}
+            )
 
         smin, smax = current("salary_min"), current("salary_max")
         if (smin is None) != (smax is None):
@@ -142,7 +166,9 @@ class JobDescriptionSerializer(serializers.ModelSerializer):
     """Validates and shapes a job description (used for both manual input and AI drafts)."""
 
     created_by_name = serializers.CharField(source="created_by.full_name", read_only=True, default="")
-    responsibilities = serializers.ListField(child=serializers.CharField(max_length=400), allow_empty=False, max_length=30)
+    responsibilities = serializers.ListField(
+        child=serializers.CharField(max_length=400), allow_empty=False, max_length=30
+    )
     required_qualifications = serializers.ListField(
         child=serializers.CharField(max_length=400), allow_empty=False, max_length=30
     )
@@ -155,8 +181,16 @@ class JobDescriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = JobDescription
         fields = [
-            "id", "title", "overview", *JD_LIST_FIELDS, "compensation", "additional_info",
-            "source", "created_by_name", "created_at", "updated_at",
+            "id",
+            "title",
+            "overview",
+            *JD_LIST_FIELDS,
+            "compensation",
+            "additional_info",
+            "source",
+            "created_by_name",
+            "created_at",
+            "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
@@ -178,8 +212,17 @@ class JobDescriptionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Add at least one {label}.")
         return cleaned
 
-    def validate_responsibilities(self, v): return self._clean(v, "responsibility", True)
-    def validate_required_qualifications(self, v): return self._clean(v, "required qualification", True)
-    def validate_preferred_qualifications(self, v): return self._clean(v, "item", False)
-    def validate_skills(self, v): return self._clean(v, "skill", False)
-    def validate_benefits(self, v): return self._clean(v, "benefit", False)
+    def validate_responsibilities(self, v):
+        return self._clean(v, "responsibility", True)
+
+    def validate_required_qualifications(self, v):
+        return self._clean(v, "required qualification", True)
+
+    def validate_preferred_qualifications(self, v):
+        return self._clean(v, "item", False)
+
+    def validate_skills(self, v):
+        return self._clean(v, "skill", False)
+
+    def validate_benefits(self, v):
+        return self._clean(v, "benefit", False)

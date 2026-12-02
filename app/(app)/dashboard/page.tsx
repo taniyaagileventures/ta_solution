@@ -28,12 +28,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!canSeeRequests) return;
-    api.get<JobRequest[]>("/job-requests/").then(setRequests).catch(() => setRequests([]));
+    api
+      .get<JobRequest[]>("/job-requests/")
+      .then(setRequests)
+      .catch(() => setRequests([]));
   }, [canSeeRequests]);
 
   const loadPeople = useCallback(() => {
-    api.get<RoleInfo[]>("/roles/").then(setRoles).catch(() => setRoles([]));
-    api.get<Employee[]>("/employees/").then(setEmployees).catch(() => setEmployees([]));
+    api
+      .get<RoleInfo[]>("/roles/")
+      .then(setRoles)
+      .catch(() => setRoles([]));
+    api
+      .get<Employee[]>("/employees/")
+      .then(setEmployees)
+      .catch(() => setEmployees([]));
   }, []);
 
   useEffect(() => {
@@ -46,7 +55,17 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  if (isAdmin) return <AdminDashboard user={user} roles={roles} employees={employees} requests={requests} onChanged={loadPeople} onJdSaved={onJdSaved} />;
+  if (isAdmin)
+    return (
+      <AdminDashboard
+        user={user}
+        roles={roles}
+        employees={employees}
+        requests={requests}
+        onChanged={loadPeople}
+        onJdSaved={onJdSaved}
+      />
+    );
   if (role === "ta") return <TADashboard user={user} requests={requests} onJdSaved={onJdSaved} />;
 
   return (
