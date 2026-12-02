@@ -4,8 +4,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Membership, Role
-from .permissions import HasOrganization, IsOrgAdmin, get_membership
+from .models import Membership
+from .permissions import IsOrgAdmin, get_membership
 from .roles import ROLE_CATALOG
 from .serializers import (
     EmployeeCreateSerializer,
@@ -33,33 +33,29 @@ class OrganizationView(APIView):
 
 
 class RoleListView(APIView):
-    """Role catalog. Member counts per role are included for organization admins only."""
+    """Role catalog with active member counts per role. Organization admins only."""
 
-    permission_classes = [HasOrganization]
+    permission_classes = [IsOrgAdmin]
 
     def get(self, request):
         caller = get_membership(request)
-        roles = [{**role, "key": role["key"].value} for role in ROLE_CATALOG]
-        if caller.role == Role.ORG_ADMIN:
-            counts = dict(
-                Membership.objects.filter(organization=caller.organization, user__is_active=True)
-                .values_list("role")
-                .annotate(n=Count("id"))
-            )
-            for role in roles:
-                role["member_count"] = counts.get(role["key"], 0)
+        counts = dict(
+            Membership.objects.filter(organization=caller.organization, user__is_active=True)
+            .values_list("role")
+            .annotate(n=Count("id"))
+        )
+        roles = [
+            {**role, "key": role["key"].value, "member_count": counts.get(role["key"].value, 0)}
+            for role in ROLE_CATALOG
+        ]
         return Response(roles)
 
 
 class EmployeeViewSet(viewsets.ModelViewSet):
-    """Employees of the caller's organization. All reads/writes are tenant-scoped."""
+    """Employees of the caller's organization. Organization admins only; tenant-scoped."""
 
+    permission_classes = [IsOrgAdmin]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
-
-    def get_permissions(self):
-        if self.action in ("list", "retrieve"):
-            return [HasOrganization()]
-        return [IsOrgAdmin()]
 
     def get_serializer_class(self):
         return EmployeeSerializer
@@ -67,9 +63,6 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         caller = get_membership(self.request)
         qs = Membership.objects.filter(organization=caller.organization).select_related("user")
-        is_admin = caller.role == Role.ORG_ADMIN
-        if not is_admin:
-            qs = qs.filter(user__is_active=True)
 
         params = self.request.query_params
         if q := params.get("q", "").strip():
@@ -81,7 +74,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
             )
         if role := params.get("role"):
             qs = qs.filter(role=role)
-        if is_admin and (state := params.get("status")) in ("active", "inactive"):
+        if (state := params.get("status")) in ("active", "inactive"):
             qs = qs.filter(user__is_active=(state == "active"))
         return qs
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, PageHeader, RoleBadge, Spinner } from "@/components/ui";
+import { Alert, Card, PageHeader, RoleBadge, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { RoleInfo } from "@/lib/types";
@@ -11,21 +11,28 @@ export default function RolesPage() {
 
   const { user } = useAuth();
   const signedIn = !!user;
+  const isAdmin = user?.role === "org_admin";
 
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn || !isAdmin) return;
     api.get<RoleInfo[]>("/roles/").then(setRoles).catch(() => setRoles([]));
-  }, [signedIn]);
+  }, [signedIn, isAdmin]);
+
+  if (!user) return null;
+  if (!isAdmin) {
+    return (
+      <>
+        <PageHeader title="Roles" />
+        <Alert>Only organization admins can view roles.</Alert>
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader
         title="Roles"
-        description={
-          user?.role === "org_admin"
-            ? "What each role is responsible for, and how many people hold it."
-            : "What each role is responsible for."
-        }
+        description="What each role is responsible for, and how many people hold it."
       />
       {!roles ? (
         <Spinner />

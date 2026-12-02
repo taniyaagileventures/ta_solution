@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand p-12 text-brand-contrast lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[image:var(--hero)] p-12 text-white lg:flex">
         <div className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10" aria-hidden />
         <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-white/10" aria-hidden />
         <Logo inverted />

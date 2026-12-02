@@ -42,8 +42,8 @@ The API URL defaults to `http://localhost:8000/api`; override it with `NEXT_PUBL
 | GET | `/api/auth/me/` | Any member |
 | POST | `/api/auth/change-password/` | Any member |
 | GET, PATCH | `/api/organization/` | Org Admin only |
-| GET | `/api/roles/` | Any member (per-role employee counts are returned to Org Admin only) |
-| GET | `/api/employees/` (`?q=&role=&status=`) | Any member (non-admins see active employees only) |
+| GET | `/api/roles/` | Org Admin only |
+| GET | `/api/employees/` (`?q=&role=&status=`) | Org Admin only |
 | POST | `/api/job-requests/` | Org Admin |
 | PATCH, PUT | `/api/job-requests/<id>/` | Org Admin |
 | GET | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA |
