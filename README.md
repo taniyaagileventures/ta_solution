@@ -5,10 +5,14 @@ Organization setup, role management, job requests and AI-assisted job descriptio
 
 ## Features
 
-- **Organization setup** — anyone can create an organization and becomes its Organization Admin.
+- **Organization setup** — anyone can create an organization and becomes its Organization Admin, after verifying
+  their email with a one-time code (nothing is created until the code is confirmed).
 - **Roles** — Organization Admin, Talent Acquisition (TA), Interviewer, Employee.
 - **Employees** — the Organization Admin adds employees, assigns roles, edits details and deactivates or reactivates
-  accounts. New employees get a one-time temporary password.
+  accounts. New employees receive an email with their sign-in email and a temporary password, and must choose
+  their own password the first time they sign in.
+- **Multi-factor sign-in** — after the email and password are accepted, a one-time code is emailed and must be
+  entered before a session starts.
 - **Job requests** — the Organization Admin raises and edits job requests using the Job Requisition Form minimum fields
   (13 required fields plus an optional salary range and benefits). Talent Acquisition can view every request.
 - **Job descriptions** — TA opens a request and creates its job description manually, or with an AI agent
@@ -75,17 +79,20 @@ npm run dev
 Backend variables live in `backend/.env` (loaded automatically; real environment variables win). Copy
 `backend/.env.example` as a starting point.
 
-| Variable                                                            | Default                   | Purpose                                                  |
-| ------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------- |
-| `DJANGO_SECRET_KEY`                                                 | insecure dev key          | **Required when `DJANGO_DEBUG` is off**                  |
-| `DJANGO_DEBUG`                                                      | `1`                       | Set to `0` in production                                 |
-| `DJANGO_ALLOWED_HOSTS`                                              | `localhost,127.0.0.1`     | Comma-separated hosts                                    |
-| `CORS_ALLOWED_ORIGINS`                                              | local frontend origins    | Comma-separated origins                                  |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`           | unset (SQLite)            | Set `DB_NAME` to switch to PostgreSQL                    |
-| `GROQ_API_KEY`                                                      | unset                     | Enables AI job-description generation                    |
-| `GROQ_MODEL`                                                        | `llama-3.3-70b-versatile` | Groq model used by the agent                             |
-| `LOG_LEVEL`                                                         | `INFO`                    | Root log level                                           |
-| `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`, `DJANGO_BEHIND_PROXY` | off / `0` / off           | Production HTTPS hardening (only applied when not DEBUG) |
+| Variable                                                                                                    | Default                   | Purpose                                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| `DJANGO_SECRET_KEY`                                                                                         | insecure dev key          | **Required when `DJANGO_DEBUG` is off**                                                      |
+| `DJANGO_DEBUG`                                                                                              | `1`                       | Set to `0` in production                                                                     |
+| `DJANGO_ALLOWED_HOSTS`                                                                                      | `localhost,127.0.0.1`     | Comma-separated hosts                                                                        |
+| `CORS_ALLOWED_ORIGINS`                                                                                      | local frontend origins    | Comma-separated origins                                                                      |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`                                                   | unset (SQLite)            | Set `DB_NAME` to switch to PostgreSQL                                                        |
+| `GROQ_API_KEY`                                                                                              | unset                     | Enables AI job-description generation                                                        |
+| `GROQ_MODEL`                                                                                                | `llama-3.3-70b-versatile` | Groq model used by the agent                                                                 |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | unset (console)           | Sender account for OTP and welcome emails. Unset = emails are printed in the backend console |
+| `FRONTEND_URL`                                                                                              | `http://localhost:3000`   | Sign-in link used in the employee welcome email                                              |
+| `OTP_TTL_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`, `OTP_MAX_SENDS`                       | `600`, `5`, `30`, `5`     | One-time code limits                                                                         |
+| `LOG_LEVEL`                                                                                                 | `INFO`                    | Root log level                                                                               |
+| `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`, `DJANGO_BEHIND_PROXY`                                         | off / `0` / off           | Production HTTPS hardening (only applied when not DEBUG)                                     |
 
 Frontend: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`); see `.env.example`.
 
@@ -106,22 +113,23 @@ for conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pie
 
 ## API
 
-| Method              | Path                                                                      | Who                            |
-| ------------------- | ------------------------------------------------------------------------- | ------------------------------ |
-| POST                | `/api/auth/register-organization/`                                        | Public                         |
-| POST                | `/api/auth/login/`, `/api/auth/refresh/`                                  | Public                         |
-| GET                 | `/api/auth/me/`                                                           | Any member                     |
-| POST                | `/api/auth/change-password/`                                              | Any member                     |
-| GET, PATCH          | `/api/organization/`                                                      | Org Admin only                 |
-| GET                 | `/api/roles/`                                                             | Org Admin only                 |
-| GET                 | `/api/employees/` (`?q=&role=&status=`)                                   | Org Admin only                 |
-| POST, PATCH, DELETE | `/api/employees/`, `/api/employees/<id>/`                                 | Org Admin (DELETE deactivates) |
-| POST                | `/api/job-requests/`                                                      | Org Admin                      |
-| PATCH, PUT          | `/api/job-requests/<id>/`                                                 | Org Admin                      |
-| GET                 | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA                  |
-| GET                 | `/api/job-requests/<id>/job-description/`                                 | Org Admin, TA                  |
-| PUT                 | `/api/job-requests/<id>/job-description/` (create or replace)             | TA                             |
-| POST                | `/api/job-requests/<id>/job-description/generate/` (AI draft, not saved)  | TA                             |
+| Method              | Path                                                                      | Who                                |
+| ------------------- | ------------------------------------------------------------------------- | ---------------------------------- |
+| POST                | `/api/auth/register-organization/`, `.../verify/`, `.../resend/`          | Public (email code, then org)      |
+| POST                | `/api/auth/login/`, `/api/auth/login/verify/`, `/api/auth/login/resend/`  | Public (password, then email code) |
+| POST                | `/api/auth/refresh/`                                                      | Public                             |
+| GET                 | `/api/auth/me/`                                                           | Any member                         |
+| POST                | `/api/auth/change-password/`                                              | Any member                         |
+| GET, PATCH          | `/api/organization/`                                                      | Org Admin only                     |
+| GET                 | `/api/roles/`                                                             | Org Admin only                     |
+| GET                 | `/api/employees/` (`?q=&role=&status=`)                                   | Org Admin only                     |
+| POST, PATCH, DELETE | `/api/employees/`, `/api/employees/<id>/`                                 | Org Admin (DELETE deactivates)     |
+| POST                | `/api/job-requests/`                                                      | Org Admin                          |
+| PATCH, PUT          | `/api/job-requests/<id>/`                                                 | Org Admin                          |
+| GET                 | `/api/job-requests/`, `/api/job-requests/<id>/`, `/api/job-request-form/` | Org Admin, TA                      |
+| GET                 | `/api/job-requests/<id>/job-description/`                                 | Org Admin, TA                      |
+| PUT                 | `/api/job-requests/<id>/job-description/` (create or replace)             | TA                                 |
+| POST                | `/api/job-requests/<id>/job-description/generate/` (AI draft, not saved)  | TA                                 |
 
 Errors are always returned as `{"detail": "...", "errors": {"field": ["..."]}}`.
 

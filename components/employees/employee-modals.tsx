@@ -34,7 +34,7 @@ export function AddEmployeeModal({
   onCreated,
 }: {
   onClose: () => void;
-  onCreated: (email: string, password: string) => void;
+  onCreated: (email: string, password: string | null) => void;
 }) {
   const [form, setForm] = useState<EmployeeForm>(EMPTY);
   const [error, setError] = useState("");
@@ -50,8 +50,12 @@ export function AddEmployeeModal({
     setError("");
     setFieldErrors({});
     try {
-      const res = await api.post<{ email: string; temporary_password: string }>("/employees/", form);
-      onCreated(res.email, res.temporary_password);
+      const res = await api.post<{ email: string; email_sent: boolean; temporary_password?: string }>(
+        "/employees/",
+        form,
+      );
+      // The password is only returned when the welcome email could not be delivered.
+      onCreated(res.email, res.email_sent ? null : (res.temporary_password ?? null));
     } catch (err) {
       if (err instanceof ApiError) {
         setFieldErrors(err.errors);
@@ -170,39 +174,48 @@ export function EditEmployeeModal({
   );
 }
 
-/** One-time sign-in details shown after an employee is added. */
+/** Confirmation after an employee is added: the sign-in details are emailed, with a manual fallback. */
 export function CredentialsModal({
   credentials,
   onClose,
 }: {
-  credentials: { email: string; password: string } | null;
+  credentials: { email: string; password: string | null } | null;
   onClose: () => void;
 }) {
+  const { password } = credentials ?? {};
   return (
     <Modal open={!!credentials} title="Employee added" onClose={onClose}>
       {credentials && (
         <div className="space-y-4">
-          <p className="text-sm text-muted">
-            Share these sign-in details with the employee. The temporary password is shown only once; they can change it
-            from Settings after signing in.
-          </p>
-          <dl className="space-y-3 rounded-lg bg-surface-muted p-4 text-sm">
-            <div>
-              <dt className="text-xs text-muted">Email</dt>
-              <dd className="font-medium">{credentials.email}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Temporary password</dt>
-              <dd className="font-mono font-medium">{credentials.password}</dd>
-            </div>
-          </dl>
+          {password ? (
+            <>
+              <p className="text-sm text-muted">
+                We could not email {credentials.email}. Share these sign-in details with them directly. The temporary
+                password is shown only once, and they will be asked to choose their own when they sign in.
+              </p>
+              <dl className="space-y-3 rounded-lg bg-surface-muted p-4 text-sm">
+                <div>
+                  <dt className="text-xs text-muted">Email</dt>
+                  <dd className="font-medium">{credentials.email}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted">Temporary password</dt>
+                  <dd className="font-mono font-medium">{password}</dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <p className="text-sm text-muted">
+              We emailed {credentials.email} their sign-in email and a temporary password. They will be asked to choose
+              their own password the first time they sign in.
+            </p>
+          )}
           <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => navigator.clipboard?.writeText(credentials.password).catch(() => {})}
-            >
-              Copy password
-            </Button>
+            {password && (
+              <Button variant="secondary" onClick={() => navigator.clipboard?.writeText(password).catch(() => {})}>
+                Copy password
+              </Button>
+            )}
             <Button onClick={onClose}>Done</Button>
           </div>
         </div>

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { OtpStep } from "@/components/auth/otp-step";
 import { Alert, Button, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import type { Challenge } from "@/lib/auth";
 
 export default function RegisterPage() {
   const { registerOrganization } = useAuth();
@@ -18,6 +20,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -29,7 +32,7 @@ export default function RegisterPage() {
     setFieldErrors({});
     setBusy(true);
     try {
-      await registerOrganization({ ...form, email: form.email.trim() });
+      setChallenge(await registerOrganization({ ...form, email: form.email.trim() }));
     } catch (e) {
       if (e instanceof ApiError) {
         setFieldErrors(e.errors);
@@ -37,9 +40,12 @@ export default function RegisterPage() {
       } else {
         setError("Unable to create the organization.");
       }
+    } finally {
       setBusy(false);
     }
   }
+
+  if (challenge) return <OtpStep kind="register" initial={challenge} onBack={() => setChallenge(null)} />;
 
   return (
     <>

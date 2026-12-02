@@ -30,7 +30,7 @@ export default function EmployeesPage() {
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Employee | null>(null);
-  const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [credentials, setCredentials] = useState<{ email: string; password: string | null } | null>(null);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();

@@ -1,9 +1,14 @@
 """Employee management: creation, updates, deactivation and the self-protection rules."""
 
+import re
+from unittest import mock
+
 from django.contrib.auth import get_user_model
+from django.core import mail
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.accounts.tests.helpers import last_code
 from apps.organizations.models import Membership, Organization, Role
 
 User = get_user_model()
@@ -24,7 +29,7 @@ class EmployeeManagementTests(APITestCase):
         Membership.objects.create(user=user, organization=org, role=role)
         return user
 
-    def test_create_returns_a_one_time_password_that_works_for_login(self):
+    def test_create_emails_the_credentials_and_forces_a_password_change(self):
         res = self.client.post(
             "/api/employees/",
             {"full_name": "New Hire", "email": "New.Hire@Acme.test", "role": Role.TA},
@@ -33,14 +38,34 @@ class EmployeeManagementTests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.content)
         self.assertEqual(res.data["email"], "new.hire@acme.test")
         self.assertEqual(res.data["role"], Role.TA)
+        self.assertTrue(res.data["email_sent"])
+        self.assertNotIn("temporary_password", res.data)  # the password travels by email only
 
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["new.hire@acme.test"])
+        self.assertIn("new.hire@acme.test", message.body)
+        temp = re.search(r"Temporary password:\s*(\S+)", message.body).group(1)
+
+        # The temporary password works for step one of login, and the account is flagged for a change.
         self.client.force_authenticate(None)
-        login = self.client.post(
-            "/api/auth/login/",
-            {"email": "new.hire@acme.test", "password": res.data["temporary_password"]},
+        login = self.client.post("/api/auth/login/", {"email": "new.hire@acme.test", "password": temp}, format="json")
+        self.assertEqual(login.status_code, status.HTTP_200_OK, login.content)
+        self.assertNotIn("access", login.data)
+        signed_in = self.client.post(
+            "/api/auth/login/verify/",
+            {"challenge_id": login.data["challenge_id"], "otp": last_code()},
             format="json",
         )
-        self.assertEqual(login.status_code, status.HTTP_200_OK, login.content)
+        self.assertEqual(signed_in.status_code, status.HTTP_200_OK, signed_in.content)
+        self.assertTrue(signed_in.data["user"]["must_change_password"])
+
+    def test_if_the_email_cannot_be_sent_the_password_is_returned_once(self):
+        with mock.patch("apps.accounts.emails._send", side_effect=OSError("down")):
+            res = self.client.post("/api/employees/", {"full_name": "No Mail", "email": "nm@acme.test"}, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.content)
+        self.assertFalse(res.data["email_sent"])
+        self.assertTrue(res.data["temporary_password"])
 
     def test_duplicate_email_is_rejected(self):
         res = self.client.post("/api/employees/", {"full_name": "Dup", "email": "EMP@acme.test"}, format="json")

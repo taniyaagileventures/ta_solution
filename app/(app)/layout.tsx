@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { ForcePasswordChange } from "@/components/auth/force-password-change";
 import { Logo } from "@/components/layout/logo";
 import { Avatar, Spinner, cx } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -98,6 +99,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </>
     );
   }
+
+  if (user.must_change_password) return <ForcePasswordChange />;
 
   const sidebar = (
     <div className="flex h-full flex-col">

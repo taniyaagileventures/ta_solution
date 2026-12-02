@@ -40,7 +40,7 @@ export function EmployeesModal({
   const [status, setStatus] = useState<string>(filter.status ?? "");
   const [view, setView] = useState<"list" | "add">(startAdding ? "add" : "list");
   const [editing, setEditing] = useState<Employee | null>(null);
-  const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [credentials, setCredentials] = useState<{ email: string; password: string | null } | null>(null);
   const [error, setError] = useState("");
 
   const rows = useMemo(() => {

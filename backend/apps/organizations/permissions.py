@@ -17,7 +17,13 @@ class HasOrganization(BasePermission):
 
     def has_permission(self, request, view):
         m = get_membership(request)
-        return bool(m and m.organization.is_active)
+        if not (m and m.organization.is_active):
+            return False
+        # Accounts created with a temporary password must choose their own before using anything else.
+        if request.user.must_change_password and not getattr(view, "allow_password_change", False):
+            self.message = "You must change your temporary password before continuing."
+            return False
+        return True
 
 
 class IsOrgAdmin(HasOrganization):

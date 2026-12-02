@@ -18,6 +18,7 @@ def me_payload(user) -> dict:
         "role": m.role,
         "job_title": m.job_title,
         "department": m.department,
+        "must_change_password": user.must_change_password,
         "organization": {
             "id": str(m.organization_id),
             "name": m.organization.name,
@@ -80,6 +81,7 @@ class EmployeeCreateSerializer(serializers.Serializer):
             email=validated_data["email"],
             password=temporary_password,
             full_name=validated_data["full_name"].strip(),
+            must_change_password=True,
         )
         membership = Membership.objects.create(
             user=user,
