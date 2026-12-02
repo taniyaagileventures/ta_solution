@@ -35,7 +35,51 @@ export interface RoleInfo {
   scope: string;
   description: string;
   responsibilities: string[];
-  member_count: number;
+  /** Only present for organization admins. */
+  member_count?: number;
+}
+
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export interface JobRequestForm {
+  required_fields: string[];
+  optional_fields: string[];
+  job_types: Option[];
+  work_modes: Option[];
+  experience_levels: Option[];
+  education_levels: Option[];
+  salary_periods: Option[];
+  benefits: Option[];
+}
+
+export interface JobRequest {
+  id: string;
+  reference: string;
+  raised_by_name: string;
+  created_at: string;
+  job_title: string;
+  department: string;
+  job_type: string;
+  work_mode: string;
+  location: string;
+  openings: number;
+  experience_level: string;
+  experience_min: number;
+  experience_max: number;
+  minimum_education: string;
+  skills_technical: string[];
+  skills_soft: string[];
+  job_summary: string;
+  key_responsibilities: string;
+  salary_min: string | null;
+  salary_max: string | null;
+  salary_period: string;
+  currency: string;
+  benefits: string[];
+  benefits_other: string;
 }
 
 export const ROLE_LABELS: Record<RoleKey, string> = {

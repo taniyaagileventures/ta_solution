@@ -2,23 +2,69 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Avatar, Spinner, cx } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/types";
+import type { RoleKey } from "@/lib/types";
 
-const NAV = [
+const NAV: { href: string; label: string; icon: string; roles?: RoleKey[] }[] = [
   { href: "/dashboard", label: "Dashboard", icon: "M3 12l9-9 9 9M5 10v10h14V10" },
+  {
+    href: "/job-requests",
+    label: "Job requests",
+    roles: ["org_admin", "ta"],
+    icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4",
+  },
   { href: "/employees", label: "Employees", icon: "M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 10a4 4 0 100-8 4 4 0 000 8M21 20v-2a4 4 0 00-3-3.9M16 2.1a4 4 0 010 7.8" },
   { href: "/roles", label: "Roles", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" },
   { href: "/settings", label: "Settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" },
 ];
 
+function NavItems({
+  role,
+  pathname,
+  onNavigate,
+}: {
+  role: RoleKey;
+  pathname: string | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <>
+      {NAV.filter((item) => !item.roles || item.roles.includes(role)).map((item) => {
+        const active = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
+            className={cx(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+              active ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-muted hover:text-foreground",
+            )}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d={item.icon} />
+            </svg>
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+/** Reads the current path, so it must sit inside a Suspense boundary (dynamic routes). */
+function ActiveNavItems({ role, onNavigate }: { role: RoleKey; onNavigate: () => void }) {
+  return <NavItems role={role} pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -45,26 +91,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <p className="truncate text-sm font-medium">{user.organization.name}</p>
       </div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Main">
-        {NAV.map((item) => {
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              onClick={() => setMenuOpen(false)}
-              className={cx(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-                active ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-muted hover:text-foreground",
-              )}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d={item.icon} />
-              </svg>
-              {item.label}
-            </Link>
-          );
-        })}
+        <Suspense fallback={<NavItems role={user.role} pathname={null} onNavigate={() => setMenuOpen(false)} />}>
+          <ActiveNavItems role={user.role} onNavigate={() => setMenuOpen(false)} />
+        </Suspense>
       </nav>
       <div className="border-t border-border p-3">
         <div className="flex items-center gap-3 px-2 py-2">

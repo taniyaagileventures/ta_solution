@@ -16,10 +16,9 @@ from .serializers import (
 
 
 class OrganizationView(APIView):
-    """The caller's own organization. Only org admins may edit it."""
+    """The caller's own organization settings. Organization admins only."""
 
-    def get_permissions(self):
-        return [IsOrgAdmin()] if self.request.method == "PATCH" else [HasOrganization()]
+    permission_classes = [IsOrgAdmin]
 
     def get(self, request):
         org = get_membership(request).organization
@@ -34,21 +33,22 @@ class OrganizationView(APIView):
 
 
 class RoleListView(APIView):
-    """Role catalog with the number of active members holding each role."""
+    """Role catalog. Member counts per role are included for organization admins only."""
 
     permission_classes = [HasOrganization]
 
     def get(self, request):
-        org = get_membership(request).organization
-        counts = dict(
-            Membership.objects.filter(organization=org, user__is_active=True)
-            .values_list("role")
-            .annotate(n=Count("id"))
-        )
-        return Response(
-            [{**role, "key": role["key"].value, "member_count": counts.get(role["key"].value, 0)}
-             for role in ROLE_CATALOG]
-        )
+        caller = get_membership(request)
+        roles = [{**role, "key": role["key"].value} for role in ROLE_CATALOG]
+        if caller.role == Role.ORG_ADMIN:
+            counts = dict(
+                Membership.objects.filter(organization=caller.organization, user__is_active=True)
+                .values_list("role")
+                .annotate(n=Count("id"))
+            )
+            for role in roles:
+                role["member_count"] = counts.get(role["key"], 0)
+        return Response(roles)
 
 
 class EmployeeViewSet(viewsets.ModelViewSet):
