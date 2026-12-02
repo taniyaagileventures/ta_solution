@@ -53,7 +53,7 @@ function NavItems({
             onClick={onNavigate}
             className={cx(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-              active ? "bg-white/12 text-white shadow-inner ring-1 ring-white/10" : "text-white/65 hover:bg-white/8 hover:text-white",
+              active ? "bg-brand-soft text-brand ring-1 ring-brand/15" : "text-muted hover:bg-surface-muted hover:text-foreground",
             )}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -92,12 +92,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col text-white">
+    <div className="flex h-full flex-col">
       <div className="px-5 py-5">
         <Logo />
       </div>
-      <div className="mx-3 mb-4 rounded-xl bg-white/8 px-3 py-2.5 ring-1 ring-white/10">
-        <p className="text-xs text-white/55">Organization</p>
+      <div className="mx-3 mb-4 rounded-xl bg-surface-muted px-3 py-2.5 ring-1 ring-border">
+        <p className="text-xs text-muted">Organization</p>
         <p className="truncate text-sm font-medium">{user.organization.name}</p>
       </div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Main">
@@ -105,12 +105,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <ActiveNavItems role={user.role} onNavigate={() => setMenuOpen(false)} />
         </Suspense>
       </nav>
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-border p-3">
         <div className="flex items-center gap-3 px-2 py-2">
           <Avatar name={user.full_name} />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{user.full_name}</p>
-            <p className="truncate text-xs text-white/55">{ROLE_LABELS[user.role]}</p>
+            <p className="truncate text-xs text-muted">{ROLE_LABELS[user.role]}</p>
           </div>
         </div>
         <button
@@ -118,7 +118,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             logout();
             router.replace("/login");
           }}
-          className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-white/65 hover:bg-white/8 hover:text-white"
+          className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-muted hover:bg-surface-muted hover:text-foreground"
         >
           Sign out
         </button>
@@ -128,14 +128,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="sticky top-0 hidden h-screen bg-[var(--sidebar)] lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-screen border-r border-border bg-[var(--sidebar)] shadow-[var(--shadow)] lg:block">{sidebar}</aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-[var(--sidebar)] px-4 py-3 text-white lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-[var(--sidebar)] px-4 py-3 lg:hidden">
         <Logo />
         <button
           onClick={() => setMenuOpen(true)}
           aria-label="Open menu"
-          className="rounded-lg border border-white/20 p-2"
+          className="rounded-lg border border-border p-2"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M4 6h16M4 12h16M4 18h16" />

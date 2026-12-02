@@ -160,7 +160,7 @@ export function Alert({ kind = "error", children }: { kind?: "error" | "success"
 const roleTone: Record<RoleKey, string> = {
   org_admin: "bg-brand-soft text-brand",
   ta: "bg-success-soft text-success",
-  interviewer: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  interviewer: "bg-amber-100 text-amber-800",
   employee: "bg-surface-muted text-muted",
 };
 
