@@ -11,6 +11,9 @@ Organization setup, role management, job requests and AI-assisted job descriptio
 - **Employees** — the Organization Admin adds employees, assigns roles, edits details and deactivates or reactivates
   accounts. New employees receive an email with their sign-in email and a temporary password, and must choose
   their own password the first time they sign in.
+- **Job description approval** — TA sends the final job description to the Organization Admin (who is emailed). The
+  admin approves it or sends feedback (TA is emailed and sees it on their dashboard). Only approved descriptions can be
+  published, ready for the career portal. Editing an approved or published description requires approval again.
 - **Multi-factor sign-in** — after the email and password are accepted, a one-time code is emailed and must be
   entered before a session starts.
 - **Job requests** — the Organization Admin raises and edits job requests using the Job Requisition Form minimum fields
@@ -130,6 +133,9 @@ for conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pie
 | GET                 | `/api/job-requests/<id>/job-description/`                                 | Org Admin, TA                      |
 | PUT                 | `/api/job-requests/<id>/job-description/` (create or replace)             | TA                                 |
 | POST                | `/api/job-requests/<id>/job-description/generate/` (AI draft, not saved)  | TA                                 |
+| POST                | `/api/job-requests/<id>/job-description/submit/` (send for approval)      | TA                                 |
+| POST                | `/api/job-requests/<id>/job-description/approve/`, `.../request-changes/` | Org Admin                          |
+| POST                | `/api/job-requests/<id>/job-description/publish/` (approved only)         | TA                                 |
 
 Errors are always returned as `{"detail": "...", "errors": {"field": ["..."]}}`.
 

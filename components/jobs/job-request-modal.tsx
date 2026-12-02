@@ -8,6 +8,7 @@ import { Alert, Button, Modal, TagInput, TextAreaField, TextField, cx } from "@/
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { JobDescription, JobRequest } from "@/lib/types";
+import { JdWorkflow } from "./jd-workflow";
 
 /* ---------- small building blocks ---------- */
 
@@ -375,8 +376,10 @@ export function JobRequestModal({
   onClose,
   onBack,
   onJdSaved,
+  initialTab = "request",
 }: {
   request: JobRequest;
+  initialTab?: "request" | "jd";
   onClose: () => void;
   /** Shown as "Back to list" when the modal was opened from a list. */
   onBack?: () => void;
@@ -386,7 +389,7 @@ export function JobRequestModal({
   const isTA = user?.role === "ta";
   const isAdmin = user?.role === "org_admin";
 
-  const [tab, setTab] = useState<"request" | "jd">("request");
+  const [tab, setTab] = useState<"request" | "jd">(initialTab);
   const [jd, setJd] = useState<JobDescription | null>(request.job_description);
   const [mode, setMode] = useState<Mode>("view");
   const [draft, setDraft] = useState<{ form: JdForm; source: "ai" | "manual"; warnings: string[] } | null>(null);
@@ -487,8 +490,17 @@ export function JobRequestModal({
 
           {mode === "view" && jd && (
             <div className="space-y-5">
+              <JdWorkflow
+                requestId={request.id}
+                jd={jd}
+                role={user?.role}
+                onChange={(next) => {
+                  setJd(next);
+                  onJdSaved?.(request.id, next);
+                }}
+              />
               <JdView jd={jd} />
-              {isTA && (
+              {isTA && jd.status !== "pending_approval" && (
                 <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
                   <Button variant="secondary" onClick={generate}>
                     Regenerate with AI

@@ -5,6 +5,7 @@ import { Bento, DistributionBar, ICONS, StatTile, Tile, TileTitle } from "@/comp
 import { timeAgo } from "@/lib/format";
 import { Avatar, RoleBadge, Spinner } from "@/components/ui";
 import { useState } from "react";
+import { JdAttention } from "./jd-attention";
 import { EmployeesModal, RequestsModal, type EmployeeFilter } from "./modals";
 import type { Employee, JobDescription, JobRequest, RoleInfo, SessionUser } from "@/lib/types";
 
@@ -17,7 +18,7 @@ const ROLE_COLOR: Record<string, string> = {
 
 type Modal =
   | { kind: "employees"; title: string; filter?: EmployeeFilter; sortNewest?: boolean; add?: boolean }
-  | { kind: "requests"; title: string; subtitle?: string; sort?: "openings"; id?: string };
+  | { kind: "requests"; title: string; subtitle?: string; sort?: "openings"; id?: string; tab?: "jd" };
 
 const linkBtn =
   "group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted/50 px-4 py-3 text-sm font-medium transition hover:border-brand hover:bg-brand-soft";
@@ -117,6 +118,12 @@ export function AdminDashboard({
             sort: "openings",
           })
         }
+      />
+
+      <JdAttention
+        role="org_admin"
+        requests={requests}
+        onOpen={(id) => setModal({ kind: "requests", title: "Job request", id, tab: "jd" })}
       />
 
       {/* Role distribution */}
@@ -279,6 +286,7 @@ export function AdminDashboard({
                 : requests
           }
           initialId={modal.id}
+          initialTab={modal.tab}
           onJdSaved={onJdSaved}
           onClose={close}
         />

@@ -32,6 +32,14 @@ Browser ── Next.js (App Router, client components) ──HTTP/JSON + JWT─�
 - All errors are normalized to `{"detail": str, "errors": {field: [messages]}}` (`config/exceptions.py`); the frontend
   depends on this shape.
 
+### Job description approval workflow (`apps/hiring/views.py`, `emails.py`)
+
+`JobDescription.status`: `draft` -> `pending_approval` (TA submits) -> `approved` or `changes_requested` (admin reviews,
+feedback required to request changes) -> `published` (TA, approved only). Each transition is checked server-side and
+role-restricted. Submitting emails every active org admin; a decision emails the TA who submitted it. Emails are
+best-effort and never fail the action. The dashboards derive their "needs attention" tiles from the status, so no
+separate notifications table is needed.
+
 ### AI job-description agent (`apps/hiring/jd_agent.py`)
 
 A LangGraph workflow around a Groq chat model:

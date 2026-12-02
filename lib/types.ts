@@ -56,6 +56,8 @@ export interface JobRequestForm {
   benefits: Option[];
 }
 
+export type JdStatus = "draft" | "pending_approval" | "changes_requested" | "approved" | "published";
+
 export interface JobDescription {
   id: string;
   title: string;
@@ -69,6 +71,14 @@ export interface JobDescription {
   additional_info: string;
   source: "ai" | "manual";
   created_by_name: string;
+  status: JdStatus;
+  status_label: string;
+  submitted_by_name: string;
+  submitted_at: string | null;
+  reviewed_by_name: string;
+  reviewed_at: string | null;
+  review_feedback: string;
+  published_at: string | null;
   created_at: string;
   updated_at: string;
 }
