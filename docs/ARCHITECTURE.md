@@ -32,7 +32,7 @@ Browser ── Next.js (App Router, client components) ──HTTP/JSON + JWT─�
 - All errors are normalized to `{"detail": str, "errors": {field: [messages]}}` (`config/exceptions.py`); the frontend
   depends on this shape.
 
-### Job description approval workflow (`apps/hiring/views.py`, `emails.py`)
+### Job description approval workflow (`apps/hiring/services.py`, `emails.py`)
 
 `JobDescription.status`: `draft` -> `pending_approval` (TA submits) -> `approved` or `changes_requested` (admin reviews,
 feedback required to request changes) -> `published` (TA, approved only). Each transition is checked server-side and
@@ -64,14 +64,19 @@ Environment-driven (`config/settings.py`). With `DJANGO_DEBUG` off the app refus
 
 ## Frontend
 
-- **Routing**: `app/(auth)` (public) and `app/(app)` (requires a session; the layout redirects to `/login`).
-- **Session**: `lib/auth.tsx` (`AuthProvider`) keeps the user; `lib/api.ts` stores JWTs in `localStorage`, attaches them
-  to requests and refreshes the access token once on a 401.
+- **Layout**: `src/app` only holds routes. Each `page.tsx` re-exports a page from `src/features/<feature>/`, and the
+  two layouts render `AppShell` / `AuthShell` from `src/components/layout`. Features own their pages, components and
+  logic; shared primitives live in `src/components` and framework-free helpers in `src/lib`. Features may import from
+  `components` and `lib`, never from each other's internals.
+- **Routing**: `(auth)` is public and `(app)` requires a session; the shell redirects to `/login`.
+- **Session**: `features/auth/auth-provider.tsx` (`AuthProvider`, `useAuth`) keeps the user; `lib/api.ts` stores JWTs in
+  `localStorage`, attaches them to requests and refreshes the access token once on a 401.
 - **Pages fetch only after `user` is available**, and layouts always render their children, which keeps the static
   shell compatible with `cacheComponents`.
-- **UI**: `components/ui` primitives; `components/bento` for dashboard tiles; feature components under
-  `components/jobs` and `components/employees`.
-- **Dashboards**: tiles are clickable; each opens a modal (`app/(app)/dashboard/_components/modals.tsx`) with the
+- **UI**: `components/ui` primitives; `components/bento` for dashboard tiles; job request and job description UI in
+  `features/job-requests`, employees in `features/employees`.
+- **Dashboards**: tiles are clickable; each opens a modal (`features/dashboard/components/modals.tsx`) with the
   underlying data and actions. Job request details and the job-description workflow live in
-  `components/jobs/job-request-modal.tsx`.
-- **Theme**: CSS variables in `app/globals.css`, exposed to Tailwind via `@theme inline`. The app is light-only.
+  `features/job-requests/components/job-request-modal.tsx`.
+- **Theme**: CSS variables in `src/app/globals.css`, exposed to Tailwind via `@theme inline`: slate surfaces, a deep navy
+  ink for the sidebar and hero panels, and one blue accent. The app is light-only.

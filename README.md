@@ -29,22 +29,27 @@ Organization setup, role management, job requests and AI-assisted job descriptio
 
 ```
 .
-├── app/                    Next.js routes (App Router)
-│   ├── (auth)/             login, register
-│   └── (app)/              authenticated area: dashboard, job-requests, employees, roles, settings
-├── components/
-│   ├── ui/                 design-system primitives (Button, Modal, form fields, badges, …)
-│   ├── bento/              bento grid and tiles used by the dashboards
-│   ├── employees/          employee add/edit modals
-│   ├── jobs/               job request modal and job description editor
-│   └── layout/             logo and shell pieces
-├── lib/                    API client, auth context, shared types, formatting and label helpers (+ unit tests)
+├── src/
+│   ├── app/                Next.js routes (App Router): thin files that render a feature page or shell
+│   │   ├── (auth)/         login, register
+│   │   └── (app)/          authenticated area: dashboard, job-requests, employees, roles, settings
+│   ├── features/           one folder per feature: pages, components and logic
+│   │   ├── auth/           session provider, login/register pages, OTP and forced password-change screens
+│   │   ├── dashboard/      admin and TA bento dashboards and their modals
+│   │   ├── employees/      employees page and add/edit modals
+│   │   ├── job-requests/   list, form, request modal, job description editor and approval workflow
+│   │   └── roles/ settings/
+│   ├── components/
+│   │   ├── ui/             design-system primitives (Button, Modal, form fields, badges, …)
+│   │   ├── bento/          bento grid and tiles used by the dashboards
+│   │   └── layout/         app shell, auth shell, logo
+│   └── lib/                API client, shared types, formatting and label helpers (+ unit tests)
 ├── backend/
 │   ├── config/             Django settings, URLs, API error handler
 │   └── apps/
 │       ├── accounts/       users, registration, login, password change
 │       ├── organizations/  organizations, memberships, roles, employees
-│       └── hiring/         job requests, job descriptions, AI agent (jd_agent.py)
+│       └── hiring/         job requests, job descriptions, approval workflow (services.py), AI agent (jd_agent.py)
 ├── docs/                   architecture notes
 └── .github/                CI workflow, pull request template
 ```

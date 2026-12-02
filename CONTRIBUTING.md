@@ -35,17 +35,20 @@ Run `npm run format` and `ruff format .` to fix formatting.
 
 ### Frontend
 
-- `components/ui` holds generic primitives and is imported as `@/components/ui`. Feature-specific components live in
-  `components/<feature>/`; route-only pieces live next to their route in a `_components/` folder.
-- Shared, framework-free helpers go in `lib/` and should have a unit test next to them (`*.test.ts`).
-- API calls go through `lib/api.ts`; never call `fetch` directly from components. Display labels for API enum values
-  come from `lib/labels.ts`.
-- Tailwind utility classes only; theme tokens live in `app/globals.css`.
+- Code lives under `src/`. Routes in `src/app` stay thin; pages, components and logic for a feature go in
+  `src/features/<feature>/` (components in `components/`). `@/components/ui` holds generic primitives, and a feature
+  never imports another feature's internals.
+- Shared, framework-free helpers go in `src/lib/` and should have a unit test next to them (`*.test.ts`).
+- API calls go through `src/lib/api.ts`; never call `fetch` directly from components. Display labels for API enum
+  values come from `src/lib/labels.ts`.
+- Tailwind utility classes only; theme tokens live in `src/app/globals.css`. Use the semantic tokens (`bg-brand`,
+  `text-muted`, `bg-ink`, …) rather than raw colors.
 - Read `node_modules/next/dist/docs/` before relying on Next.js APIs (see `AGENTS.md`).
 
 ### Backend
 
-- Each Django app owns its models, serializers, views, URLs and tests (`apps/<app>/tests/`).
+- Each Django app owns its models, serializers, views, URLs and tests (`apps/<app>/tests/`). Business rules go in
+  `services.py`, not in views.
 - Every queryset that returns tenant data is filtered by the caller's organization; add a cross-tenant test for any
   new endpoint.
 - Permissions are explicit per action. Errors use the shape produced by `config/exceptions.py`.
