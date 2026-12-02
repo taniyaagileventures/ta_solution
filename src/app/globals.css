@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Neutral slate surfaces, a deep navy "ink" for chrome and hero panels, and a single blue accent.
+ * Contrast: foreground on background 16:1, muted on surface 5.9:1, brand on surface 6.7:1 (all WCAG AA or better).
+ */
+:root {
+  color-scheme: light;
+  --background: #f4f5f7;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f3f6;
+  --border: #dfe3ea;
+  --border-strong: #c7cdd8;
+  --muted: #536074;
+  --ink: #0f172a;
+  --brand: #1d4ed8;
+  --brand-hover: #1e40af;
+  --brand-soft: #e8eefc;
+  --brand-contrast: #ffffff;
+  --accent-2: #0f766e;
+  --hero: linear-gradient(165deg, #14213d 0%, #0b1326 100%);
+  --sidebar: #0b1326;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-lift: 0 6px 20px rgb(15 23 42 / 0.1);
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --success: #166534;
+  --success-soft: #e5f4ea;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent-2: var(--accent-2);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+}
